@@ -27,11 +27,11 @@ pricing call to action on this site.
 * A service with no estimator project (`home-plans-design`, `lot-evaluation`,
   `shop-homes-barndominiums`) keeps "Request a quote" to `/estimate`. Never send
   a visitor to an estimator that cannot price their project.
-* Existing tools stay until the owner retires them: the `/estimate` quote
-  request form (now the path to a person), `/estimate/scope` (emailed links),
-  the consultation forms, the chat assistant, uploads and every API route.
-  Only primary CTAs were re-pointed. Working lead generation is not removed
-  until the replacement is verified live.
+* Lead generation stays: the `/estimate` quote request form (the path to a
+  person), `/estimate/scope` (the shared document estimator), the consultation
+  forms, the chat assistant and uploads. None of them computes a price here:
+  this site's own estimators were retired on 29 November 2026 (see "Local
+  estimators retired").
 * **The homepage planning range explorer is retired** (owner, 21 November
   2026: one source of prices). `components/PlanningRangeExplorer.tsx` ran this
   site's own engine and showed figures that differed from the instant
@@ -64,6 +64,55 @@ Wording (this is advertising, accuracy matters):
 * `scripts/verify-response-language.ts` enforces the quote, bid, final price
   and stated-minutes rules, and still enforces every reply-time, bonded, one
   contract or invoice and financing rule.
+
+## Local estimators retired (owner, 29 November 2026)
+
+Owner: "Absolutely nothing can use the old original estimators." The only
+prices this site can produce come from the instant estimator framed at
+`/instant-estimate` (it runs on p5homeco.com) and the shared document estimator
+in `lib/p5`, both priced from the released P5 cost book. Published copy quotes
+`shared/content/p5PublishedFigures.json`, which is the instant estimator's own
+output.
+
+* This site's own engines stay in the repository, verified by their scripts,
+  and are reachable from nothing the site serves: `shared/estimateEngine.ts`,
+  `shared/estimatePayload.ts`, `shared/costCatalog.ts`, `shared/costs/`,
+  `shared/p5PlanningSellRates.ts`, `shared/plans/millwork/pricing.ts`,
+  `shared/plans/applyToEstimate.ts`, `shared/plans/estimateAudit.ts`,
+  `shared/re10/extraction.ts` and `shared/re10/mergeChunks.ts`. The callers
+  that showed or sent a local price are kept unmounted:
+  `components/PlanningRangeExplorer.tsx`,
+  `components/estimate/EstimateResultPanel.tsx`,
+  `components/estimate/StickyEstimateBar.tsx` and everything under
+  `server/services/retired/` (the range emails, the lead estimate record, the
+  RE-10 email, the RE-10 reader, the unit cost overrides).
+* A request carries no price. `/api/consultation` drops an `estimate` an old
+  page still posts (the schema has no such field), recomputes nothing, and
+  sends P5 no `estimate`, no range line in `team_notes` and no
+  `team_internal_notes`; the bridge has no such inputs. This site's own team
+  email and the customer confirmation show no range and no "Internal
+  breakdown". The request is still saved, both emails still go, the lead
+  dashboard forward and the P5 bridge still post, and uploads still work. A
+  request no longer makes a QuickBooks estimate; the instant estimator makes
+  its own.
+* The request form (`components/QuoteRequestWizard.tsx`) attaches no range and
+  clears a `brc_estimate` an older page left in the tab.
+* Routes that priced locally answer 410 with "This calculator has moved to the
+  instant estimate." (`lib/retiredCalculator.ts`): `/api/admin/pricing`,
+  `/api/admin/estimate-accuracy`, `/api/pricing/unit-costs`, and every
+  `/api/plans/job/*` and `/api/plans/upload/*` route. The routes the shared
+  code already retired (`estimate-lead`, `re10/*`, `plans/analyze`, `quotes/*`)
+  are unchanged. `/admin/pricing` is a notice linking to p5homeco.com/scopes.
+* The chat assistant has no pricing tool and imports no engine. Its three older
+  tool names answer with the shared continuation (pinned by the shared
+  `tests/p5-legacy-entrypoints.test.ts`); it points to `/instant-estimate` for
+  a price range and to `/estimate` for a request to a person.
+* Never mount, import or re-enable one of these from `app/`, `components/`,
+  `server/`, `lib/` or `hooks/`. Guard: `tests/local-estimators-retired.test.ts`
+  (`npm run verify:local-estimators-retired`, in prebuild) walks every import
+  from every served file, through `shared/` too, and fails on any path that
+  ends in an engine or a retired caller, naming the chain. It also runs the
+  retired routes and checks the bridge body.
 
 ## Published prices come from the instant estimator (owner, 21 November 2026)
 
@@ -108,7 +157,7 @@ preliminary customer range for stated inputs.
   GBP price say "Priced after a lot walkthrough". This site's line-item engine
   figures ($385,000 to $520,000, $465,000 to $630,000, "from $330,000", the
   "$55 to $60" shop shell) are retired from copy and have no allowlist; the
-  engine still prices shop home requests for the team, and
+  engine no longer prices anything the site serves (29 November 2026), and
   `scripts/verify-new-construction.ts` and `tests/social-and-shop-price.test.ts`
   hold its numbers steady and keep them out of copy.
 * City permit fees and valuation brackets are third-party figures, the only
@@ -125,12 +174,12 @@ this site's own team email and the "New lead" email p5homeco.com sends when the
 request is forwarded to its intake. The P5 email is the one that stays. This
 site's team email is the FALLBACK.
 
-* `server/services/p5IntakeBridge.ts` posts `team_alert: "confirm"`,
-  `team_notes`, `team_internal_notes` and `estimate`, waits up to 30 seconds,
-  and returns
+* `server/services/p5IntakeBridge.ts` posts `team_alert: "confirm"` and
+  `team_notes`, waits up to 30 seconds, and returns
   `{ forwarded, alert }`. `alert` is `sent`, `failed`, `none` or `unknown`
   (anything that is not exactly one of the first three, an HTTP error, a thrown
-  fetch, a timeout). It never throws.
+  fetch, a timeout). It never throws. It sends no `team_internal_notes` and no
+  `estimate`: this site prices nothing of its own (29 November 2026).
 * `server/services/siteTeamEmail.ts` decides. `isSharedFamilyInbox()` is the
   one test for the shared mailbox (`hello@` at p5homeco.com, boisecabinet.co,
   boiseconstruction.co, boiseremodeling.co, boisehandyman.co, boiseadu.co, any
@@ -139,55 +188,23 @@ site's team email is the FALLBACK.
   site's email. Everything else, and a request that was never forwarded, sends
   it to every recipient as before. A lead must never end with zero team emails:
   when in doubt, send.
-* Where it runs: Step 1 in `app/api/consultation/route.ts` (request, callback,
-  request with a planning range), Step 2 in
+* Where it runs: Step 1 in `app/api/consultation/route.ts` (request, callback), Step 2 in
   `server/services/consultationDetails.ts` and `consultationDetailsDelivery.ts`
   ("Details added"). The team email waits for the bridge inside `after()`.
   The visitor response, the local save, the lead dashboard forward and the
   customer's confirmation never wait on the bridge. Both responses report the
   team email as `deferred: true`.
-* `server/services/consultationTeamNotes.ts` builds both lists of notes. The
-  split between them is the rule: a "New lead" email is copied into HubSpot by
-  P5's inbox sync, and costs and margins stay out of HubSpot.
-  * `team_notes` (`buildConsultationTeamNotes`, `buildDetailsTeamNotes`;
-    "From the website" in the P5 email): the lead dashboard link, the planning
-    range the customer was shown, their selections, the county parcel record,
-    how they found the site. NEVER a cost, margin, markup, profit, contingency
-    or overhead number, and never pricing check text: a count that points at
-    "Internal pricing". `fitTeamNotes()` leaves out any line naming one, and P5
-    withholds such lines too. At most 40 lines of 300 characters.
-  * `team_internal_notes` (`buildConsultationInternalNotes`; "Internal
-    pricing" in the P5 email; owner decision, 17 November 2026): the "Internal
-    breakdown (not shown to the lead)" block of this site's own team email, for
-    a Step 1 request with a planning range only. Pricing checks in full first,
-    then direct cost, contingency, total internal cost, gross profit, the
-    margin label and the quoted range, then each trade's "our cost" and
-    "customer" amounts, then the assumptions. Same source as the email
-    (`resolveInternalEstimate`), so the two agree to the dollar. At most 60
-    lines of 300 characters. When this list is present P5 sends "Lead and
-    pricing: ..." and not "New lead: ...", and only "New lead" mail is copied
-    into HubSpot. Nothing for a request without a range, nothing for Step 2.
-  * Never move a line from the second list into the first, and do not repeat
-    fields the bridge already sends.
-* `estimate` (`buildConsultationEstimate` in the same file; owner decision, 13
-  and 17 November 2026) is the planning range as figures, so P5 creates the
-  QuickBooks customer and an UNSENT estimate. Step 1 with a planning range
-  only: nothing for a callback, a request without a range, or Step 2 (the
-  bridge refuses those too). `low` and `high` are the range the customer was
-  shown; `verified: true` because the route recomputes the range on the server
-  (`verifyEstimate`); `label` is project, finish and size; `lines` is one per
-  trade with the CUSTOMER amount, from the same `resolveInternalEstimate` admin
-  view as the team email's "Customer" column, adding up to the customer price
-  that email shows, to the cent (the largest line takes what rounding leaves).
-  CUSTOMER AMOUNTS ONLY: never our cost, a margin, markup, profit, contingency
-  or overhead figure, and no such word in a title, description or label. The
-  builder never throws: on bad figures it sends nothing, and when the trade
-  split does not fit the shown range it sends the range without lines (P5 then
-  uses the midpoint). P5 ignores an unverified total above 500,000 and any
-  total above 5,000,000; large new builds here pass the first because they are
-  verified.
-* Other team emails do not go through this bridge and are unchanged: RE-10
-  (`re10Lead.ts`) and the estimator recovery and callback notices
+* `server/services/consultationTeamNotes.ts` builds `team_notes`
+  (`buildConsultationTeamNotes`, `buildDetailsTeamNotes`; "From the website"
+  in the P5 email): the lead dashboard link, the county parcel record and how
+  the visitor found the site. A "New lead" email is copied into HubSpot by P5's
+  inbox sync, so never a cost, margin, markup, profit, contingency or overhead
+  number; `fitTeamNotes()` leaves out any line naming one, and P5 withholds
+  such lines too. At most 40 lines of 300 characters. No planning range, no
+  `team_internal_notes` and no `estimate` are built: those came from this
+  site's own engine, retired on 29 November 2026. Do not repeat fields the
+  bridge already sends.
+* Other team emails do not go through this bridge and are unchanged: the estimator recovery and callback notices
   (`estimatorSessions.ts`). The shared document estimator in `lib/p5` also
   emails the team itself, and its leads reach P5 by their own path, with
   `team_alert: "site"` so P5 sends no second email: see "The document

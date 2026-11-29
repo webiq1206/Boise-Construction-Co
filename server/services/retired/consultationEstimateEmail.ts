@@ -1,0 +1,992 @@
+/**
+ * RETIRED (owner, 29 November 2026: nothing may use the old estimators).
+ * The emails that carried this site's own planning range. Nothing the site
+ * serves imports this file; the live emails are in server/services/consultationEmail.ts.
+ * It stays for the engine's own verification scripts.
+ */
+import {
+  escapeHtml,
+  htmlToPlainText,
+  wrapEmailHtml,
+  EMAIL_BRAND,
+} from "@/server/services/emailLayout";
+import { SITE_CONFIG } from "@/shared/siteConfig";
+import {
+  BRAND_ACCENT,
+  contactLine,
+  estimateLeadCard,
+  estimatePostscript,
+  estimatorConfirmation,
+  paperScheduleCard,
+  requestConfirmation,
+  scheduleIntentFor,
+} from "@/server/services/scheduleEmail";
+import {
+  takeoffForRange,
+  takeoffForClient,
+  formatQuantity,
+  TAKEOFF_SCOPE_NOTICE,
+  type UnitCostOverrides,
+} from "@/shared/costCatalog";
+import { resolveInternalEstimate } from "@/shared/costs/resolve";
+import { assessBudget, budgetGuidance } from "@/shared/costs/budget";
+import {
+  getRefinementVisibility,
+  getPlumbingElectricalLabel,
+  buildEstimateDisclosure,
+  NOT_A_QUOTE_NOTICE,
+  getOnsiteNotice,
+  PROJECT_LABELS,
+  getFinishLabels,
+  isNewConstructionProject,
+  PLANNING_STAGE_LABELS,
+  ACCESSORY_STRUCTURE_LABELS,
+  type EstimateRefinements,
+  type ProjectType,
+  type FinishLevel,
+} from "@/shared/estimateEngine";
+
+/** The server-verified estimate, carrying everything the emails render. */
+export interface VerifiedEstimate {
+  project: ProjectType;
+  finish: FinishLevel;
+  sqft: number;
+  priceLow: number;
+  priceHigh: number;
+  roi: number;
+  confidence: string;
+  refinements: EstimateRefinements;
+  included: string[];
+  /** The layout/type card the visitor picked, e.g. "L-Shape". */
+  layoutLabel?: string;
+  /** The upgrade chips they ticked, e.g. ["Cabinets", "Counters"]. */
+  upgradeLabels?: string[];
+  /** What the homeowner said they were working toward, if they told us. */
+  statedBudget?: number | null;
+  /** Plan sets they uploaded, as stored URLs. Present even if unreadable. */
+  planFiles?: { filename: string; url: string }[];
+}
+
+/** The lead's submitted contact details + note. */
+export interface LeadContact {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  zip?: string;
+  projectType: string;
+  budget?: string;
+  message?: string;
+  /** How the visitor asked to be reached: "phone" (call), "text" or "email". */
+  preferredContact?: "email" | "phone" | "text";
+  /** "callback" when the visitor used "Have us call you" on the quote form. */
+  requestKind?: "quote" | "callback";
+}
+
+const PREFERRED_CONTACT_LABELS = { phone: "Call", text: "Text", email: "Email" } as const;
+
+/** Optional county property enrichment shown to the internal team only. */
+export interface PropertyEnrichment {
+  county?: "ada" | "canyon";
+  parcelId?: string;
+  lotSizeSqFt?: number;
+  lotSizeAcres?: number;
+  zoning?: string;
+  zoningCategory?: string;
+  subdivision?: string;
+  ownerName?: string;
+  ownerOccupied?: boolean;
+  assessedValue?: number;
+  permittingAuthority?: string;
+  jurisdiction?: string;
+}
+
+/**
+ * Lead dashboard the internal team works out of. Overridable per environment so
+ * a staging deploy does not point staff at production leads.
+ *
+ * This links to the dashboard root rather than a specific lead: the inserts in
+ * the lead routes do not capture the generated row id, and the dashboard's URL
+ * shape for an individual lead is not known here, so a deep link would be a
+ * guess that could land on a 404. Swap in a per-lead URL once both are settled.
+ */
+export const LEADS_DASHBOARD_URL =
+  process.env.NEXT_PUBLIC_LEADS_DASHBOARD_URL ?? "https://leads.boiseremodeling.co";
+
+export function formatUsd(n: number): string {
+  return `$${Math.round(n).toLocaleString("en-US")}`;
+}
+
+/** Only quotes/backslashes/newlines break a Reply-To header; strip them. */
+export function formatLeadReplyTo(name: string, email: string): string {
+  const clean = name.replace(/[\r\n"\\]/g, "").trim();
+  return clean ? `"${clean}" <${email}>` : email;
+}
+
+function firstNameOf(name: string): string {
+  return name.trim().split(/\s+/)[0] || name;
+}
+
+function telHrefOf(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/**
+ * Human-readable label/value pairs for every selection the visitor made in the
+ * estimator, in the order they appear in the tool. Only fields that apply to the
+ * chosen project and that the visitor actually set are included.
+ */
+export function buildSelectionRows(
+  project: ProjectType,
+  finish: FinishLevel,
+  sqft: number,
+  r: EstimateRefinements,
+  /** The layout/type card the visitor picked, e.g. "L-Shape". */
+  layoutLabel?: string,
+  /** The "what are you upgrading" chips they ticked, e.g. ["Cabinets"]. */
+  upgradeLabels?: string[]
+): { label: string; value: string }[] {
+  const visibility = getRefinementVisibility(project);
+  // Additions and ADUs build new square footage onto an existing property, so
+  // they read the new-build wording for systems even though they are not
+  // ground-up projects.
+  const buildsNewSpace =
+    isNewConstructionProject(project) || project === "addition" || project === "adu";
+
+  // Ordered to mirror the estimator itself, so the email reads back exactly the
+  // sequence of choices the visitor made and nothing they picked is missing.
+  const rows: { label: string; value: string }[] = [];
+
+  /*
+   * Planning stage leads, because it is the first thing the visitor answered
+   * and the first thing whoever picks up this lead needs to know. Someone with
+   * stamped drawings and someone still deciding whether to build are entirely
+   * different conversations, and that is not recoverable from the rest of the
+   * rows.
+   */
+  if (r.planningStage) {
+    rows.push({
+      label: "Planning stage",
+      value: PLANNING_STAGE_LABELS[r.planningStage].label,
+    });
+  }
+
+  rows.push({ label: "Project type", value: PROJECT_LABELS[project].label });
+
+  if (layoutLabel) rows.push({ label: "Layout / type", value: layoutLabel });
+
+  rows.push({ label: "Approx. size", value: `${sqft.toLocaleString("en-US")} sq ft` });
+
+  rows.push({
+    label: buildsNewSpace ? "Including" : "Upgrading",
+    value:
+      upgradeLabels && upgradeLabels.length > 0
+        ? upgradeLabels.join(", ")
+        : "None selected",
+  });
+
+  rows.push({ label: "Finish level", value: getFinishLabels(project)[finish].label });
+
+  if (visibility.layoutChanges && r.layoutChanges) {
+    const map: Record<string, string> = {
+      none: "No layout changes",
+      moderate: "Moderate (non-structural walls)",
+      major: "Major (structural walls, engineered)",
+    };
+    rows.push({ label: "Layout changes", value: map[r.layoutChanges] });
+  }
+
+  if (visibility.plumbingElectrical && r.plumbingElectrical) {
+    const remodel: Record<string, string> = {
+      cosmetic: "Staying put (nothing moves location)",
+      partial: "Some moves (a few lines or circuits relocate)",
+      full: "Full rework (systems relocated or replaced)",
+    };
+    const newBuild: Record<string, string> = {
+      cosmetic: "Standard (tie into existing home)",
+      partial: "Extended (longer runs or panel work)",
+      full: "Full new systems throughout",
+    };
+    const value = (buildsNewSpace ? newBuild : remodel)[r.plumbingElectrical];
+    rows.push({ label: getPlumbingElectricalLabel(project), value });
+  }
+
+  if (visibility.cabinetTier && r.cabinetTier) {
+    const map: Record<string, string> = {
+      standard: "Standard stock cabinetry",
+      "semi-custom": "Semi-custom cabinetry",
+      custom: "Fully custom cabinetry",
+    };
+    rows.push({ label: "Cabinetry", value: map[r.cabinetTier] });
+  }
+
+  if (visibility.fixtureCount && r.fixtureCount != null) {
+    rows.push({
+      label: "Plumbing fixtures",
+      value: `${r.fixtureCount} ${r.fixtureCount === 1 ? "fixture" : "fixtures"}`,
+    });
+  }
+
+  if (visibility.bathroomCount && r.bathroomCount != null) {
+    rows.push({
+      label: "Bathrooms in scope",
+      value: `${r.bathroomCount} ${r.bathroomCount === 1 ? "bathroom" : "bathrooms"}`,
+    });
+  }
+
+  if (visibility.kitchenIncluded && r.kitchenIncluded != null) {
+    rows.push({
+      label: "Kitchen",
+      value: r.kitchenIncluded ? "Included in the project" : "Not included",
+    });
+  }
+
+  if (visibility.stories && r.stories != null) {
+    rows.push({ label: "Stories", value: r.stories > 1 ? "Two-story" : "Single-story" });
+  }
+
+  if (visibility.aduConfiguration && r.aduConfig) {
+    rows.push({
+      label: "ADU configuration",
+      value: r.aduConfig === "attached" ? "Attached unit" : "Detached unit",
+    });
+  }
+
+  /*
+   * One row per structure rather than a count, because "Shop" alone tells the
+   * estimator nothing: a cold 1,600 SF shell and a heated, plumbed one with a
+   * sub-panel differ by tens of thousands, and those are exactly the answers
+   * the visitor just gave. An empty array is stated explicitly rather than
+   * omitted, so "they were asked and said no" is distinguishable from "an older
+   * estimate that never asked".
+   */
+  if (r.accessoryStructures && r.accessoryStructures.length > 0) {
+    for (const s of r.accessoryStructures) {
+      const meta = ACCESSORY_STRUCTURE_LABELS[s.kind];
+      const bits = [
+        `${s.sqft.toLocaleString("en-US")} sq ft`,
+        s.attached && meta.canAttach ? "attached" : "detached",
+      ];
+      if (s.heated) bits.push("heated");
+      if (s.plumbing) bits.push("plumbing");
+      if (s.power === "heavy") bits.push("sub-panel");
+      else if (s.power === "none") bits.push("no power");
+      if (s.finish) bits.push(`${getFinishLabels(project)[s.finish].label.toLowerCase()} finish`);
+      rows.push({ label: meta.label, value: bits.join(", ") });
+    }
+  } else if (r.accessoryStructures) {
+    rows.push({ label: "Other structures", value: "None" });
+  }
+
+  return rows;
+}
+
+const CELL = `padding:11px 0;border-bottom:1px solid ${EMAIL_BRAND.hairline};`;
+const LABEL_CELL = `${CELL}color:${EMAIL_BRAND.textMuted};width:46%;`;
+const VALUE_CELL = `${CELL}color:${EMAIL_BRAND.text};`;
+const SECTION_TITLE = `font-size:13px;font-weight:400;color:${EMAIL_BRAND.textMuted};margin:0 0 12px;text-transform:uppercase;letter-spacing:0.12em;`;
+
+function renderSelectionRows(rows: { label: string; value: string }[]): string {
+  return rows
+    .map(
+      (r) =>
+        `<tr><td style="${LABEL_CELL}">${escapeHtml(r.label)}</td><td style="${VALUE_CELL}">${escapeHtml(r.value)}</td></tr>`
+    )
+    .join("");
+}
+
+/** Neutral bulleted list for assumptions, cost drivers, and upgrades. */
+function renderPlainList(items: string[], fontSize = 14): string {
+  return `<ul style="margin:0;padding-left:18px;">${items
+    .map(
+      (item) =>
+        `<li style="color:${EMAIL_BRAND.text};font-size:${fontSize}px;line-height:1.5;margin:0 0 7px;">${escapeHtml(item)}</li>`
+    )
+    .join('')}</ul>`;
+}
+
+/** Exclusions, marked so they cannot be mistaken for included scope. */
+function renderExcludedList(items: string[]): string {
+  return items
+    .map(
+      (item) =>
+        `<tr><td style="vertical-align:top;color:${EMAIL_BRAND.textMuted};padding:5px 10px 5px 0;font-size:14px;line-height:1.5;">&times;</td><td style="color:${EMAIL_BRAND.textMuted};padding:5px 0;font-size:14px;line-height:1.5;">${escapeHtml(item)}</td></tr>`
+    )
+    .join('\n');
+}
+
+function renderIncludedList(items: string[]): string {
+  return items
+    .map(
+      (item) =>
+        `<tr><td style="vertical-align:top;color:${EMAIL_BRAND.accent};padding:5px 10px 5px 0;font-size:14px;line-height:1.5;">&#10003;</td><td style="color:${EMAIL_BRAND.text};padding:5px 0;font-size:14px;line-height:1.5;">${escapeHtml(item)}</td></tr>`
+    )
+    .join("");
+}
+
+/**
+ * The complete, self-contained estimate summary shared by BOTH emails: the
+ * planning range, every selection the visitor made, what a project like this
+ * typically includes, and the planning-estimate disclaimer. A recipient never
+ * needs to log in to understand the estimate.
+ */
+/**
+ * The scope lines a homeowner sees, as plain labels.
+ *
+ * Shared with the "also included" line so the two cannot repeat each other.
+ */
+function takeoffLabelsFor(est: VerifiedEstimate, overrides: UnitCostOverrides | undefined): string[] {
+  return takeoffForClient(
+    takeoffForRange(est.project, est.finish, est.sqft, est.priceLow, est.priceHigh, overrides),
+  )
+    .lines.filter((l) => l.cost > 0)
+    .map((l) => l.label);
+}
+
+/**
+ * Drop anything the trade list above already told them.
+ *
+ * "Permits" and "Demolition and disposal" appear verbatim in both lists, and
+ * "Semi-custom cabinetry" restates "Cabinetry" while adding the grade - so the
+ * match is on the leading noun, and the entry that carries extra information
+ * survives. What is left is the genuinely new material: design, the single
+ * point of contact, the warranty, and the finish grades.
+ */
+function dropDuplicatesOf(includes: string[], takeoffLabels: string[]): string[] {
+  // Word order differs between the two lists - "Tile backsplash" against
+  // "Backsplash tile" - so substring matching misses. Compare the set of
+  // meaningful words instead.
+  const NOISE = new Set([
+    "and", "or", "the", "a", "an", "of", "for", "with", "from", "to", "in", "on",
+    // Grade adjectives. The finish level at the top of the email already states
+    // the grade, so "Semi-custom cabinetry" next to "Cabinetry" is one trade
+    // listed twice for one adjective.
+    "new", "updated", "standard", "semicustom", "custom", "premium", "quality", "entry",
+  ]);
+  const words = (s: string) =>
+    s.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !NOISE.has(w));
+
+  const pool = new Set(takeoffLabels.flatMap(words));
+  return includes.filter((inc) => {
+    const w = words(inc);
+    // Keep anything with no meaningful words left to judge on.
+    if (w.length === 0) return true;
+    return !w.every((token) => pool.has(token));
+  });
+}
+
+function renderTakeoffHtml(est: VerifiedEstimate, overrides: UnitCostOverrides | undefined): string {
+  // PM and overhead are folded proportionally into the visible lines, so the
+  // homeowner never sees them itemized and the total is unchanged either way.
+  const takeoff = takeoffForClient(
+    takeoffForRange(est.project, est.finish, est.sqft, est.priceLow, est.priceHigh, overrides),
+  );
+
+  // Scope and quantities, never a dollar figure per line. See
+  // TAKEOFF_SCOPE_NOTICE for why.
+  const rows = takeoff.lines
+    .filter((line) => line.cost > 0)
+    .map((line) => {
+      const qty = formatQuantity(line);
+      const label = qty
+        ? `${escapeHtml(line.label)} <span style="color:${EMAIL_BRAND.textMuted};">(${escapeHtml(qty)})</span>`
+        : escapeHtml(line.label);
+      return `<tr><td style="${LABEL_CELL}color:${EMAIL_BRAND.text};width:auto;">${label}</td></tr>`;
+    })
+    .join("");
+
+  return `
+    <div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What this range covers</p>
+      <table style="width:100%;border-collapse:collapse;">
+        ${rows}
+      </table>
+      <p style="margin:12px 0 0;font-size:12px;line-height:1.55;color:${EMAIL_BRAND.textMuted};">${escapeHtml(TAKEOFF_SCOPE_NOTICE)}</p>
+    </div>
+  `;
+}
+
+/**
+ * The internal cost breakdown, admin only.
+ *
+ * Parent trades with the quantity that drove them, what they cost us, and what
+ * the homeowner is being charged for them. Child line items are deliberately
+ * NOT rendered: there are thirty to fifty of them and an email is a briefing,
+ * not an audit trail. They stay retrievable in the pricing panel.
+ *
+ * Returns an empty string when the project has no rule set, so a new project
+ * type degrades to the old sections rather than erroring on a live lead.
+ */
+function renderTradeRollupHtml(est: VerifiedEstimate): string {
+  const resolved = resolveInternalEstimate(est.project, est.finish, est.sqft, est.refinements);
+  if (!resolved) return "";
+  const { admin } = resolved;
+
+  const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+
+  const rows = admin.trades
+    .map(
+      (t) =>
+        `<tr><td style="${LABEL_CELL}color:${EMAIL_BRAND.text};width:auto;">${escapeHtml(t.division)}<br><span style="color:${EMAIL_BRAND.textMuted};font-size:12px;">${escapeHtml(t.scopeSummary)}</span></td>` +
+        `<td style="${VALUE_CELL}text-align:right;white-space:nowrap;color:${EMAIL_BRAND.textMuted};">${money(t.internalCost)}</td>` +
+        `<td style="${VALUE_CELL}text-align:right;white-space:nowrap;">${money(t.customerAmount)}</td></tr>`,
+    )
+    .join("");
+
+  const warnings = admin.warnings
+    .map(
+      (w) =>
+        `<li style="margin:4px 0;color:${w.severity === "warn" ? "#D98A3A" : EMAIL_BRAND.textMuted};">${escapeHtml(w.message)}</li>`,
+    )
+    .join("");
+
+  const assumptions = admin.assumptions
+    .slice(0, 8)
+    .map((a) => `<li style="margin:3px 0;color:${EMAIL_BRAND.textMuted};">${escapeHtml(a)}</li>`)
+    .join("");
+
+  return `
+    <div style="margin:28px 0;border:1px solid ${EMAIL_BRAND.hairline};border-radius:6px;padding:18px;">
+      <p style="${SECTION_TITLE}">Internal breakdown (not shown to the lead)</p>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="padding:4px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:${EMAIL_BRAND.textMuted};">Trade</td>
+          <td style="padding:4px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:${EMAIL_BRAND.textMuted};text-align:right;">Our cost</td>
+          <td style="padding:4px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:${EMAIL_BRAND.textMuted};text-align:right;">Customer</td>
+        </tr>
+        ${rows}
+        <tr><td colspan="3" style="border-top:1px solid ${EMAIL_BRAND.hairline};padding-top:10px;"></td></tr>
+        <tr><td style="${LABEL_CELL}">Direct cost</td><td colspan="2" style="${VALUE_CELL}text-align:right;">${money(admin.directCost)}</td></tr>
+        <tr><td style="${LABEL_CELL}">Contingency</td><td colspan="2" style="${VALUE_CELL}text-align:right;">${money(admin.contingency)}</td></tr>
+        <tr><td style="${LABEL_CELL}">Total internal cost</td><td colspan="2" style="${VALUE_CELL}text-align:right;">${money(admin.totalInternalCost)}</td></tr>
+        <tr><td style="${LABEL_CELL}">Gross profit</td><td colspan="2" style="${VALUE_CELL}text-align:right;">${money(admin.grossProfit)}</td></tr>
+      </table>
+      <p style="margin:12px 0 0;font-size:13px;color:${EMAIL_BRAND.text};">
+        ${escapeHtml(admin.marginLabel)}<br>
+        <span style="color:${EMAIL_BRAND.textMuted};">Quoted range ${escapeHtml(admin.rangeLabel)}</span>
+      </p>
+      ${warnings ? `<p style="margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:${EMAIL_BRAND.textMuted};">Needs review</p><ul style="margin:0;padding-left:18px;font-size:13px;">${warnings}</ul>` : ""}
+      ${assumptions ? `<p style="margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:${EMAIL_BRAND.textMuted};">Assumptions</p><ul style="margin:0;padding-left:18px;font-size:12px;">${assumptions}</ul>` : ""}
+    </div>
+  `;
+}
+
+/**
+ * The budget comparison, rendered for whichever audience is reading.
+ *
+ * The homeowner gets the constructive version: where their target sits, what is
+ * driving the cost, and the smallest change that would reach it. The admin gets
+ * the same comparison plus what was actually offered, so the first call starts
+ * from where the pressure is rather than discovering it live.
+ *
+ * Returns empty when no budget was given. Silence is correct: this feature only
+ * exists because the homeowner volunteered a number.
+ */
+function renderBudgetHtml(est: VerifiedEstimate, audience: "admin" | "client"): string {
+  if (!est.statedBudget || est.statedBudget <= 0) return "";
+  const resolved = resolveInternalEstimate(est.project, est.finish, est.sqft, est.refinements);
+  if (!resolved) return "";
+
+  const a = assessBudget(
+    est.project,
+    { quality: est.finish as never, sqft: est.sqft, ...est.refinements } as never,
+    { low: est.priceLow, high: est.priceHigh },
+    est.statedBudget,
+    resolved.admin.trades.slice(0, 2).map((t) => t.division),
+  );
+  const guidance = budgetGuidance(a);
+
+  const alternatives =
+    a.options.length > 1
+      ? `<ul style="margin:10px 0 0;padding-left:18px;color:${EMAIL_BRAND.textMuted};font-size:13px;">` +
+        a.options
+          .slice(1)
+          .map((o) => `<li style="margin:4px 0;">Or ${escapeHtml(o.label)}: ${formatUsd(o.low)} to ${formatUsd(o.high)}</li>`)
+          .join("") +
+        `</ul>`
+      : "";
+
+  // Said only when the range lands above what they have, which is the one place
+  // it needs saying. Attached to the solved comparison rather than floating as
+  // its own paragraph, so the reassurance arrives with the options rather than
+  // instead of them.
+  const reassurance =
+    audience === "client" && a.state === "below"
+      ? `<p style="margin:12px 0 0;color:${EMAIL_BRAND.text};font-size:13.5px;line-height:1.6;">` +
+        `We will focus on the rooms and features that matter most to you, look at where a simpler ` +
+        `footprint or plan buys back real money, and show you what is worth spending on now versus ` +
+        `finishing later. Our job is to find the best path forward for your home, never to tell you ` +
+        `your budget is not enough.</p>`
+      : "";
+
+  const adminExtra =
+    audience === "admin"
+      ? `<p style="margin:12px 0 0;font-size:12px;color:${EMAIL_BRAND.textMuted};">` +
+        `Stated budget ${formatUsd(est.statedBudget)} against ${formatUsd(est.priceLow)} to ${formatUsd(est.priceHigh)}. ` +
+        `${a.options.length} alternative${a.options.length === 1 ? "" : "s"} shown to the lead.` +
+        `</p>`
+      : "";
+
+  return `
+    <div style="margin:28px 0;background:${EMAIL_BRAND.raised};border-left:3px solid ${EMAIL_BRAND.accent};padding:20px;border-radius:4px;">
+      <p style="${SECTION_TITLE}">${audience === "admin" ? "Their budget" : "About your budget"}</p>
+      <p style="margin:0;color:${EMAIL_BRAND.text};font-size:15px;line-height:1.6;">${escapeHtml(a.headline)}</p>
+      ${a.driver ? `<p style="margin:8px 0 0;color:${EMAIL_BRAND.textMuted};font-size:13.5px;line-height:1.6;">${escapeHtml(a.driver)}</p>` : ""}
+      ${guidance ? `<p style="margin:12px 0 0;color:${EMAIL_BRAND.text};font-size:14px;line-height:1.6;">${escapeHtml(guidance)}</p>` : ""}
+      ${alternatives}
+      ${reassurance}
+      <p style="margin:14px 0 0;font-size:12px;line-height:1.55;color:${EMAIL_BRAND.textMuted};">${escapeHtml(a.basisNote)}</p>
+      ${adminExtra}
+    </div>
+  `;
+}
+
+export function buildEstimateSectionsHtml(
+  est: VerifiedEstimate,
+  overrides?: UnitCostOverrides,
+  audience: "admin" | "client" = "client",
+): string {
+  const rangeText = `${formatUsd(est.priceLow)} to ${formatUsd(est.priceHigh)}`;
+  const rows = buildSelectionRows(
+    est.project,
+    est.finish,
+    est.sqft,
+    est.refinements,
+    est.layoutLabel,
+    est.upgradeLabels,
+  );
+  // Resale ROI answers "will I get this back when I sell", which is a remodel
+  // question. On a new build the house is the asset, not an improvement to one,
+  // so a recoup percentage against nothing is meaningless and invites the wrong
+  // comparison.
+  const roiNote =
+    est.roi && !isNewConstructionProject(est.project)
+      ? ` &middot; Typical resale ROI ~${Math.round(est.roi)}%`
+      : "";
+  const disclosure = buildEstimateDisclosure({
+    project: est.project,
+    finish: est.finish,
+    sqft: est.sqft,
+    refinements: est.refinements,
+  });
+  const alsoIncluded = dropDuplicatesOf(disclosure.includes, takeoffLabelsFor(est, overrides));
+
+  return `
+    <div style="background:${EMAIL_BRAND.raised};border-left:3px solid ${EMAIL_BRAND.accent};padding:24px;margin:24px 0;border-radius:4px;">
+      <p style="margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:${EMAIL_BRAND.textMuted};">Planning range</p>
+      <p style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-size:30px;line-height:1.15;color:${EMAIL_BRAND.text};">${rangeText}</p>
+      <p style="margin:10px 0 0;font-size:13px;color:${EMAIL_BRAND.textMuted};">${escapeHtml(est.confidence)}${roiNote}</p>
+    </div>
+
+    <div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">Your selections</p>
+      <table style="width:100%;border-collapse:collapse;">
+        ${renderSelectionRows(rows)}
+      </table>
+    </div>
+
+    ${/* Client only. The admin email used to carry this AND the trade rollup
+          below, which are two pricing formats for the same job: an allocation
+          of the total across typical trades, and the actual line-item engine
+          output. Two sets of numbers for one estimate is worse than either
+          alone, because the reader has to work out which one to trust. The
+          engine is the source of truth, so the allocation goes.
+
+          It stays for the client, where it is not a pricing format at all:
+          they see the trades and quantities with no dollar figures, which is
+          the one place this view still earns its space. */ ""}
+    ${audience === "client" ? renderTakeoffHtml(est, overrides) : ""}
+    ${
+      audience === "client" && alsoIncluded.length
+        ? `<div style="margin:-16px 0 28px;">
+      <p style="margin:0;font-size:13px;line-height:1.6;color:${EMAIL_BRAND.textMuted};">
+        <span style="color:${EMAIL_BRAND.text};">Also included:</span> ${escapeHtml(alsoIncluded.join(", "))}.
+      </p>
+    </div>`
+        : ""
+    }
+    ${renderBudgetHtml(est, audience)}
+    ${audience === "admin" ? renderTradeRollupHtml(est) : ""}
+
+    ${/* The itemized "what this range covers" checklist used to live here as a
+          second table, immediately under the trade-and-quantity list that has
+          the same heading. The two overlapped almost entirely - cabinetry,
+          countertops, backsplash, plumbing and electrical appeared in both -
+          so a homeowner read the same scope twice in different words.
+
+          Everything the trade list does not already say is kept, as one line
+          rather than a second table: the finish-level specifics that tell them
+          which grade was assumed, and the service commitments that are not
+          trades at all. Nothing is dropped, it is just said once. */ ""}
+    ${
+      audience === "admin"
+        ? `<div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What this range covers</p>
+      <table style="width:100%;border-collapse:collapse;">
+        ${renderIncludedList(disclosure.includes)}
+      </table>
+    </div>`
+        : ""
+    }
+
+    <div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What it does not cover</p>
+      <table style="width:100%;border-collapse:collapse;">
+        ${renderExcludedList(disclosure.excludes)}
+      </table>
+    </div>
+
+    ${/* Assumptions read as fine print, so they are set as fine print: one
+          compact paragraph rather than a seventh bulleted block. Every
+          assumption is still here word for word - a homeowner who wants to
+          check what we took for granted can, and nothing has been dropped to
+          make the email shorter. The admin keeps the scannable list. */ ""}
+    ${
+      audience === "client"
+        ? `<div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What we assumed</p>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:${EMAIL_BRAND.textMuted};">${escapeHtml(disclosure.assumptions.join(". "))}.</p>
+    </div>`
+        : `<div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What we assumed</p>
+      ${renderPlainList(disclosure.assumptions)}
+    </div>`
+    }
+
+    <div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">What could move the final number</p>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="vertical-align:top;padding:0 12px 0 0;width:50%;">
+            <p style="margin:0 0 8px;font-size:12px;color:${EMAIL_BRAND.textMuted};">Upward</p>
+            ${renderPlainList(disclosure.increases, 13)}
+          </td>
+          <td style="vertical-align:top;padding:0;width:50%;">
+            <p style="margin:0 0 8px;font-size:12px;color:${EMAIL_BRAND.textMuted};">Downward</p>
+            ${renderPlainList(disclosure.decreases, 13)}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    ${
+      audience === "client"
+        ? `<div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">Optional upgrades that add cost</p>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:${EMAIL_BRAND.textMuted};">${escapeHtml(disclosure.upgrades.join(", "))}.</p>
+    </div>`
+        : `<div style="margin:28px 0;">
+      <p style="${SECTION_TITLE}">Optional upgrades that add cost</p>
+      ${renderPlainList(disclosure.upgrades)}
+    </div>`
+    }
+
+    <div style="background:#2a2a1c;border-left:3px solid #c9a227;padding:18px;margin:24px 0;border-radius:4px;">
+      <p style="margin:0 0 10px;color:#e8dca6;font-size:13px;line-height:1.55;"><strong>${escapeHtml(NOT_A_QUOTE_NOTICE)}</strong></p>
+      <p style="margin:0;color:#e8dca6;font-size:13px;line-height:1.55;">${escapeHtml(getOnsiteNotice(est.project))}</p>
+    </div>
+  `;
+}
+
+function buildPropertyBlock(profile: PropertyEnrichment | null | undefined): string {
+  if (!profile) return "";
+  const rows = buildPropertyRows(profile);
+  if (rows.length === 0) return "";
+  return `<div style="background:${EMAIL_BRAND.raised};border-radius:4px;padding:18px;margin:24px 0;">
+      <p style="margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:0.12em;color:${EMAIL_BRAND.textMuted};">County parcel record</p>
+      ${rows
+        .map(
+          ([label, value]) =>
+            `<p style="margin:4px 0;color:${EMAIL_BRAND.text};">${escapeHtml(label)}: ${escapeHtml(value)}</p>`
+        )
+        .join("\n      ")}
+    </div>`;
+}
+
+/**
+ * Shared by the HTML email and the CRM note so the team reads the same figures
+ * in both places. Every row here is published by the county. Home square
+ * footage, bed and bath counts, and year built are absent on purpose: the
+ * parcel layers do not carry them, and inventing them once put a city-average
+ * guess in front of the sales team labelled as a record.
+ */
+export function buildPropertyRows(
+  profile: PropertyEnrichment
+): Array<[string, string]> {
+  const rows: Array<[string, string]> = [];
+  const usd = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`;
+
+  if (profile.parcelId) rows.push(["Parcel", profile.parcelId]);
+  if (profile.zoning) {
+    rows.push([
+      "Zoning",
+      profile.zoningCategory ? `${profile.zoning} (${profile.zoningCategory})` : profile.zoning,
+    ]);
+  }
+
+  if (profile.lotSizeAcres) {
+    const acres = profile.lotSizeAcres.toFixed(2);
+    rows.push([
+      "Lot",
+      profile.lotSizeSqFt
+        ? `${acres} acres (${profile.lotSizeSqFt.toLocaleString("en-US")} sq ft)`
+        : `${acres} acres`,
+    ]);
+  } else if (profile.lotSizeSqFt) {
+    rows.push(["Lot", `${profile.lotSizeSqFt.toLocaleString("en-US")} sq ft`]);
+  }
+
+  if (profile.assessedValue) rows.push(["Assessed value", usd(profile.assessedValue)]);
+  if (profile.ownerName) rows.push(["Owner of record", profile.ownerName]);
+  if (profile.ownerOccupied !== undefined) {
+    rows.push([
+      "Occupancy",
+      profile.ownerOccupied
+        ? "Owner occupied (homeowner's exemption on file)"
+        : "No homeowner's exemption, likely a rental or second home",
+    ]);
+  }
+  if (profile.subdivision) rows.push(["Subdivision", profile.subdivision]);
+  if (profile.permittingAuthority) rows.push(["Permits", profile.permittingAuthority]);
+
+  return rows;
+}
+
+/**
+ * Internal-team email. Contains everything the lead receives PLUS full contact
+ * details, the lead's note, property enrichment, and one-click reply/call
+ * affordances. The send layer sets Reply-To to the lead (see formatLeadReplyTo).
+ */
+/**
+ * Pricing checks that need a human before anyone quotes from this range.
+ *
+ * ADMIN EMAIL ONLY, and placed ABOVE the numbers on purpose. A flag buried
+ * under the estimate is a flag read after the estimator has already anchored
+ * on the total. These were previously written to the server log, which is a
+ * place nobody looks before returning a call.
+ *
+ * Renders nothing when there is nothing to say. An advisory box that appears
+ * on every lead is one people stop seeing, and the whole value of this block
+ * is that its presence means something.
+ */
+function buildPricingFlagsHtml(flags: { code: string; severity: string; message: string }[]): string {
+  if (!flags || flags.length === 0) return "";
+  const review = flags.filter((f) => f.severity === "review");
+  const warn = flags.filter((f) => f.severity !== "review");
+  const rows = [...review, ...warn]
+    .map(
+      (f) =>
+        `<li style="margin:0 0 6px;color:${EMAIL_BRAND.text};line-height:1.5;"><strong>${f.severity === "review" ? "Check" : "Note"}:</strong> ${escapeHtml(f.message)}</li>`,
+    )
+    .join("");
+
+  return `
+      <div style="background:${EMAIL_BRAND.raised};border-left:3px solid ${EMAIL_BRAND.accent};padding:20px;margin:24px 0;border-radius:4px;">
+        <p style="margin:0 0 10px;font-weight:400;color:${EMAIL_BRAND.text};">
+          ${review.length > 0 ? "Review this range before quoting" : "Worth a glance before quoting"}
+        </p>
+        <ul style="margin:0;padding-left:18px;">${rows}</ul>
+      </div>`;
+}
+
+export function buildAdminEmailHtml(
+  lead: LeadContact,
+  estimate: VerifiedEstimate | null,
+  profile?: PropertyEnrichment | null,
+  overrides?: UnitCostOverrides,
+  pricingFlags?: { code: string; severity: string; message: string }[]
+): string {
+  const firstName = firstNameOf(lead.name);
+  const telHref = telHrefOf(lead.phone);
+  const projectLabel = estimate ? PROJECT_LABELS[estimate.project].label : lead.projectType;
+  const mailtoSubject = encodeURIComponent(`Re: your ${projectLabel} project | ${SITE_CONFIG.name}`);
+
+  return wrapEmailHtml({
+    title: lead.requestKind === "callback" ? "Callback Request" : "New Consultation Request",
+    subtitle: `${lead.name}${estimate ? " · estimate attached" : ""}`,
+    content: `
+      <p style="margin:0 0 20px;font-size:15px;color:${EMAIL_BRAND.text};line-height:1.6;">
+        New lead from the website${estimate ? " with a completed estimate" : ""}. Everything you need to follow up is below, no CRM login required.
+      </p>
+      ${lead.requestKind === "callback" ? `<p style="margin:0 0 20px;font-size:15px;font-weight:600;color:${EMAIL_BRAND.text};line-height:1.6;">Callback request: ${escapeHtml(firstName)} asked us to call ${escapeHtml(lead.phone)}.</p>` : ""}
+
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 26px;">
+        <tr>
+          <td style="padding-right:10px;">
+            <a href="mailto:${escapeHtml(lead.email)}?subject=${mailtoSubject}" style="display:inline-block;background:${EMAIL_BRAND.text};color:${EMAIL_BRAND.bg};padding:12px 24px;text-decoration:none;border-radius:6px;font-size:14px;">Reply to ${escapeHtml(firstName)}</a>
+          </td>
+          <td>
+            <a href="${escapeHtml(telHref)}" style="display:inline-block;background:transparent;color:${EMAIL_BRAND.text};border:1px solid ${EMAIL_BRAND.accent};padding:11px 24px;text-decoration:none;border-radius:6px;font-size:14px;">Call ${escapeHtml(lead.phone)}</a>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding-top:10px;">
+            <a href="${escapeHtml(LEADS_DASHBOARD_URL)}" style="display:inline-block;background:transparent;color:${EMAIL_BRAND.textMuted};border:1px solid ${EMAIL_BRAND.hairline};padding:11px 24px;text-decoration:none;border-radius:6px;font-size:14px;">View in lead dashboard</a>
+          </td>
+        </tr>
+      </table>
+
+      <div style="margin:0 0 8px;">
+        <p style="${SECTION_TITLE}">Lead contact</p>
+        <table style="width:100%;border-collapse:collapse;">
+          <tr><td style="${LABEL_CELL}">Name</td><td style="${VALUE_CELL}">${escapeHtml(lead.name)}</td></tr>
+          <tr><td style="${LABEL_CELL}">Phone</td><td style="${CELL}"><a href="${escapeHtml(telHref)}" style="color:${EMAIL_BRAND.accent};text-decoration:none;">${escapeHtml(lead.phone)}</a></td></tr>
+          <tr><td style="${LABEL_CELL}">Email</td><td style="${CELL}"><a href="mailto:${escapeHtml(lead.email)}" style="color:${EMAIL_BRAND.accent};text-decoration:none;">${escapeHtml(lead.email)}</a></td></tr>
+          ${lead.preferredContact ? `<tr><td style="${LABEL_CELL}">Preferred contact</td><td style="${VALUE_CELL}">${lead.requestKind === "callback" ? "Call back" : PREFERRED_CONTACT_LABELS[lead.preferredContact]}</td></tr>` : ""}
+          <tr><td style="${LABEL_CELL}">Address</td><td style="${VALUE_CELL}">${lead.address ? `${escapeHtml(lead.address)}${lead.zip ? ` ${escapeHtml(lead.zip)}` : ""}` : "Not provided"}</td></tr>
+          <tr><td style="${LABEL_CELL}">Project</td><td style="${VALUE_CELL}">${escapeHtml(projectLabel)}</td></tr>
+          ${lead.budget ? `<tr><td style="${LABEL_CELL}">Desired budget</td><td style="${VALUE_CELL};font-weight:600;">${escapeHtml(lead.budget)}</td></tr>` : ""}
+        </table>
+      </div>
+
+      ${buildPricingFlagsHtml(pricingFlags ?? [])}
+
+      ${
+        estimate
+          ? buildEstimateSectionsHtml(estimate, overrides, "admin")
+          : `<p style="margin:24px 0;color:${EMAIL_BRAND.textMuted};">No planning range was attached to this request.</p>`
+      }
+
+      ${buildPropertyBlock(profile)}
+
+      <div style="background:${EMAIL_BRAND.raised};border-left:3px solid ${EMAIL_BRAND.accent};padding:20px;margin:24px 0;border-radius:4px;">
+        <p style="margin:0 0 8px;font-weight:400;color:${EMAIL_BRAND.text};">Notes from the lead</p>
+        <p style="margin:0;color:${EMAIL_BRAND.text};line-height:1.6;white-space:pre-wrap;">${escapeHtml(lead.message || "(none provided)")}</p>
+      </div>
+
+      <p style="font-size:12px;color:${EMAIL_BRAND.textMuted};margin-top:16px;">Reply to this email to respond directly to ${escapeHtml(firstName)}. Submitted via ${escapeHtml(SITE_CONFIG.siteUrl)}.</p>
+    `,
+  });
+}
+
+/**
+ * Lead-facing email. A saved planning range stays in the message so the
+ * customer has it in writing. Every version leads with Schedule now and the
+ * estimate disclaimer. A callback names the 15 minute phone consult. A
+ * project request names the 1 hour home walkthrough.
+ */
+export function buildCustomerEmailHtml(
+  lead: LeadContact,
+  estimate: VerifiedEstimate | null,
+  overrides?: UnitCostOverrides
+): string {
+  const firstName = firstNameOf(lead.name);
+  const projectLabel = estimate ? PROJECT_LABELS[estimate.project].label : lead.projectType;
+  const intent = scheduleIntentFor({ requestKind: lead.requestKind });
+
+  if (!estimate) {
+    const message = requestConfirmation({
+      firstName,
+      brandName: SITE_CONFIG.name,
+      intent,
+      phone: SITE_CONFIG.phone,
+      accent: BRAND_ACCENT,
+    });
+    return wrapEmailHtml({
+      title: "We have your request",
+      content: paperScheduleCard(message.html),
+    });
+  }
+
+  // A phone-consult request still carries the range they built, but the
+  // button tells them to pick 15 minutes. A project request picks 1 hour.
+  const opening = estimateLeadCard({
+    firstName,
+    brandName: SITE_CONFIG.name,
+    project: projectLabel,
+    intent,
+    accent: BRAND_ACCENT,
+  });
+
+  // Only when there is no computed comparison to show. Once the estimator has a
+  // real number it renders the solved version, where their budget actually
+  // lands and what would change it, and restating the same figure in a second
+  // paragraph reads as though nobody joined the two up. This stays for the
+  // consultation form, where someone can give a budget with no estimate behind
+  // it and generic reassurance is the honest most we can offer.
+  const budgetNote =
+    lead.budget && !estimate.statedBudget
+      ? `<p style="margin:16px 0;color:${EMAIL_BRAND.text};line-height:1.6;">Your stated project budget is <strong>${escapeHtml(lead.budget)}</strong>. We will do everything we can to recommend solutions that fit within that budget while helping you achieve the goals you have shared. If your ideal scope runs beyond it, we will focus on the rooms and features that matter most to you, look at where a simpler footprint or a different plan buys back real money, and show you what is worth spending on now versus finishing later. Our job is to find the best path forward for your home, never to tell you your budget is not enough.</p>`
+      : "";
+
+  // An estimate email ends with the family P.S., after the sign-off. A phone
+  // consult request is a request confirmation and does not carry it.
+  const postscript = opening.aboutEstimate ? estimatePostscript({ color: EMAIL_BRAND.text }).html : "";
+  const closing = `<p style="color:${EMAIL_BRAND.text};line-height:1.6;">${escapeHtml(contactLine(SITE_CONFIG.phone))}</p>
+      <p style="margin-top:24px;color:${EMAIL_BRAND.text};">The ${escapeHtml(SITE_CONFIG.name)} team</p>
+      ${postscript}`;
+
+  return wrapEmailHtml({
+    title: `Your ${projectLabel} estimate`,
+    subtitle: "Saved so you have it in writing",
+    content: `
+      ${opening.html}
+      ${buildEstimateSectionsHtml(estimate, overrides)}
+      ${budgetNote}
+      ${closing}
+    `,
+  });
+}
+
+/** Plain text twin. The booking URL is written out; the button alone is not enough. */
+export function buildCustomerEmailText(
+  lead: LeadContact,
+  estimate: VerifiedEstimate | null,
+  overrides?: UnitCostOverrides
+): string {
+  const firstName = firstNameOf(lead.name);
+  const projectLabel = estimate ? PROJECT_LABELS[estimate.project].label : lead.projectType;
+  const intent = scheduleIntentFor({ requestKind: lead.requestKind });
+  if (!estimate) {
+    return requestConfirmation({
+      firstName,
+      brandName: SITE_CONFIG.name,
+      intent,
+      phone: SITE_CONFIG.phone,
+      accent: BRAND_ACCENT,
+    }).text;
+  }
+  const opening = estimateLeadCard({
+    firstName,
+    brandName: SITE_CONFIG.name,
+    project: projectLabel,
+    intent,
+    accent: BRAND_ACCENT,
+  });
+  const range = htmlToPlainText(buildEstimateSectionsHtml(estimate, overrides));
+  const budget =
+    lead.budget && !estimate.statedBudget
+      ? `Your stated project budget is ${lead.budget}. We will do everything we can to recommend solutions that fit within that budget.`
+      : "";
+  const postscript = opening.aboutEstimate ? estimatePostscript().text : "";
+  return [opening.text, "", range, budget, contactLine(SITE_CONFIG.phone), "", `The ${SITE_CONFIG.name} team`, postscript]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+export function buildAdminSubject(lead: LeadContact, estimate: VerifiedEstimate | null): string {
+  const projectLabel = estimate ? PROJECT_LABELS[estimate.project].label : lead.projectType;
+  if (lead.requestKind === "callback") return `Callback request: ${lead.name} · ${lead.phone}`;
+  return estimate
+    ? `New lead: ${lead.name} · ${projectLabel} · ${formatUsd(estimate.priceLow)} to ${formatUsd(estimate.priceHigh)}`
+    : `New consultation request: ${lead.name}`;
+}
+
+export function buildCustomerSubject(lead: LeadContact, estimate: VerifiedEstimate | null): string {
+  const firstName = firstNameOf(lead.name);
+  const intent = scheduleIntentFor({ requestKind: lead.requestKind });
+  if (!estimate) {
+    return requestConfirmation({
+      firstName,
+      brandName: SITE_CONFIG.name,
+      intent,
+      phone: SITE_CONFIG.phone,
+    }).subject;
+  }
+  return estimatorConfirmation({
+    firstName,
+    brandName: SITE_CONFIG.name,
+    project: PROJECT_LABELS[estimate.project].label,
+    phone: SITE_CONFIG.phone,
+  }).subject;
+}

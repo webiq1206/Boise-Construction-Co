@@ -16,7 +16,7 @@
  *
  *   npm run check:re10-extraction
  */
-import { extractRepairs, isExtractionConfigured } from "../server/services/re10Extract";
+import { extractRepairs, isExtractionConfigured } from "../server/services/retired/re10Extract";
 import { estimateRe10, RECIPES, TRADE_LABELS, type RepairItemInput } from "../shared/costs/re10Repairs";
 import { EXTRACTABLE_KINDS } from "../shared/re10/extraction";
 import { buildPdf, SYNTHETIC_RE10 } from "./lib/syntheticRe10Pdf";

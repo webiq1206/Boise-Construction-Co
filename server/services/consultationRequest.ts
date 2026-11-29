@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { sanitizeAttribution } from "@/lib/leadAttribution";
-import { estimateSchema } from "@/shared/estimatePayload";
 
 /**
  * Request body for POST /api/consultation, kept outside the route file so the
@@ -18,10 +17,6 @@ export const propertyProfileSchema = z
   .passthrough()
   .optional()
   .nullable();
-
-// The consultation form may arrive with no estimate at all (someone who came
-// straight to the contact page), so the shared object is wrapped as optional.
-export const optionalEstimateSchema = estimateSchema.optional().nullable();
 
 /**
  * Project type sent when the visitor did not pick one. The one-screen form
@@ -69,7 +64,8 @@ export const consultationBodySchema = z
     bestTimeToCall: z.string().trim().max(60).optional(),
     propertyProfile: propertyProfileSchema,
     attribution: z.unknown().optional().transform(sanitizeAttribution),
-    estimate: optionalEstimateSchema,
+    // No `estimate`: this site's own planning range is retired (owner, 29
+    // November 2026). A range an old page still posts is dropped unread.
     inquiryKey: z.string().max(124).regex(/^inq_[A-Za-z0-9_-]{16,120}$/).optional(),
     submissionKind: z.enum(["initial", "followup"]).optional().default("initial"),
     formStartedAt: z.number().finite().int(),

@@ -17,79 +17,35 @@ import {
   buildAdminSubject,
   buildCustomerSubject,
   formatLeadReplyTo,
-  type VerifiedEstimate,
   type PropertyEnrichment,
-  formatUsd,
 } from "@/server/services/consultationEmail";
 import type { PropertyProfile } from "@/shared/propertyProfile";
-import {
-  EMPTY_REFINEMENTS,
-  calculateEstimate,
-  countVisibleUserRefinements,
-  getMaxRefinementFields,
-  getProjectSizeConfig,
-  getSetRefinementKeys,
-  PROJECT_LABELS,
-  type EstimateRefinements,
-} from "@/shared/estimateEngine";
-import {
-  consultationBodySchema,
-  optionalEstimateSchema,
-} from "@/server/services/consultationRequest";
-import { resolveQuotedRange } from "@/shared/costs/resolve";
+import { consultationBodySchema } from "@/server/services/consultationRequest";
 import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
-import { readUnitCostOverrides } from "@/server/services/unitCostOverrides";
 import { createDrizzleInquiryIntake } from "@/server/services/inquiryIntake";
 import { deliverInquiryChannel, type InquiryDeliveryResult } from "@/server/services/inquiryDelivery";
 import { forwardConsultationToP5Intake, type P5BridgeResult } from "@/server/services/p5IntakeBridge";
-import {
-  buildConsultationEstimate,
-  buildConsultationInternalNotes,
-  buildConsultationTeamNotes,
-} from "@/server/services/consultationTeamNotes";
+import { buildConsultationTeamNotes } from "@/server/services/consultationTeamNotes";
 import { sendSiteTeamEmail } from "@/server/services/siteTeamEmail";
 import { issueDetailsToken } from "@/server/services/consultationDetails";
 import { inspectLeadTrap, LeadRequestError, readBoundedJson } from "@/server/services/leadRequestGuard";
 import { clientKeyFrom, rateLimit } from "@/lib/rateLimit";
-import {
-  buildCrmIntakeFields,
-  buildLeadPropertyRecord,
-  buildLeadEstimateRecord,
-  buildLeadNotes,
-  resolveBudgetRange,
-  buildProjectGoals,
-} from "@/server/services/leadRecord";
+import { buildLeadPropertyRecord, buildLeadNotes } from "@/server/services/leadRecord";
 
 // The body schema lives in server/services/consultationRequest.ts so the full
 // request and the "have us call you" callback shape are tested without a database.
 const bodySchema = consultationBodySchema;
 
-function deliveryRevisionKey(
-  data: z.infer<typeof bodySchema>,
-  estimate: VerifiedEstimate | null,
-): string {
-  // This deliberately excludes contact fields and message text. It identifies
-  // the server-priced scope, plus only the shape of the visitor's note.
+function deliveryRevisionKey(data: z.infer<typeof bodySchema>): string {
+  // This deliberately excludes contact fields and message text: only the
+  // project type and the shape of the visitor's note. `estimate: null` stays
+  // in the shape so a request hashes as it did before this site's own
+  // planning range was retired (29 November 2026).
   const message = data.message?.trim() ?? "";
   const shape = {
     projectType: data.projectType,
     message: { length: message.length, lines: message ? message.split(/\r?\n/).length : 0 },
-    estimate: estimate
-      ? {
-        project: estimate.project,
-        finish: estimate.finish,
-        sqft: estimate.sqft,
-        priceLow: estimate.priceLow,
-        priceHigh: estimate.priceHigh,
-        roi: estimate.roi,
-        confidence: estimate.confidence,
-        statedBudget: estimate.statedBudget,
-        refinements: estimate.refinements,
-        included: estimate.included,
-        layoutLabel: estimate.layoutLabel,
-        upgradeLabels: estimate.upgradeLabels,
-      }
-      : null,
+    estimate: null,
   };
   return createHash("sha256").update(JSON.stringify(shape)).digest("hex");
 }
@@ -103,71 +59,6 @@ function resendIdempotencyKey(
   return `consultation-${createHash("sha256")
     .update(`${inquiryKey}:${revisionKey}:${channel}:${recipient}`)
     .digest("hex")}`;
-}
-
-/**
- * Recomputes the planning range server-side from the submitted inputs so a
- * stored lead never carries client-tampered or stale numbers. Returns null
- * (estimate rejected) if the inputs themselves are out of bounds.
- */
-function verifyEstimate(
-  estimate: NonNullable<z.infer<typeof optionalEstimateSchema>>
-): VerifiedEstimate | null {
-  const sizeConfig = getProjectSizeConfig(estimate.project);
-  if (estimate.sqft < sizeConfig.min || estimate.sqft > sizeConfig.max) {
-    return null;
-  }
-
-  const refinements: EstimateRefinements = {
-    ...EMPTY_REFINEMENTS,
-    ...(estimate.refinements ?? {}),
-  } as EstimateRefinements;
-
-  const detailCount = countVisibleUserRefinements(estimate.project, getSetRefinementKeys(refinements));
-  const guide = calculateEstimate(
-    {
-      project: estimate.project,
-      finish: estimate.finish,
-      sqft: estimate.sqft,
-      refinements,
-    },
-    detailCount
-  );
-  // The quoted range comes from the line-item cost engine, via the same shared
-  // resolver the calculator uses, so the page and the email can never disagree.
-  const maxFields = getMaxRefinementFields(estimate.project);
-  const lineItemRange = resolveQuotedRange(
-    estimate.project,
-    estimate.finish,
-    estimate.sqft,
-    refinements,
-    maxFields > 0 ? detailCount / maxFields : 0,
-  );
-  const recomputed = { ...guide, ...(lineItemRange ?? {}) };
-
-  if (
-    estimate.priceLow !== recomputed.priceLow ||
-    estimate.priceHigh !== recomputed.priceHigh
-  ) {
-    console.warn(
-      `[consultation] Estimate mismatch (client ${estimate.priceLow}-${estimate.priceHigh}, server ${recomputed.priceLow}-${recomputed.priceHigh}); using server values`
-    );
-  }
-
-  return {
-    project: estimate.project,
-    finish: estimate.finish,
-    sqft: estimate.sqft,
-    priceLow: recomputed.priceLow,
-    priceHigh: recomputed.priceHigh,
-    roi: recomputed.roi,
-    confidence: estimate.confidence || recomputed.confidenceLabel,
-    statedBudget: estimate.statedBudget ?? null,
-    refinements,
-    included: recomputed.included,
-    layoutLabel: estimate.layoutLabel,
-    upgradeLabels: estimate.upgradeLabels,
-  };
 }
 
 function detailsTokenFor(inquiryKey: string): string | undefined {
@@ -208,9 +99,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Please wait before submitting" }, { status: 429 });
     }
 
-    // Server-side verification: never trust client-supplied dollar amounts.
-    const estimate = data.estimate ? verifyEstimate(data.estimate) : null;
-    const revisionKey = deliveryRevisionKey(data, estimate);
+    // A request carries no price. This site's own planning range is retired
+    // (owner, 29 November 2026): prices come from the instant estimator.
+    const revisionKey = deliveryRevisionKey(data);
     const profile = data.propertyProfile as Record<string, unknown> | null | undefined;
 
     // Persistence is the admission control: no provider is contacted until the
@@ -236,16 +127,6 @@ export async function POST(request: NextRequest) {
             : {}),
           projectType: data.projectType,
           message: data.message || null,
-          ...(estimate
-            ? {
-                estimateProject: estimate.project,
-                estimateFinish: estimate.finish,
-                estimateLow: estimate.priceLow.toString(),
-                estimateHigh: estimate.priceHigh.toString(),
-                estimateSqft: estimate.sqft,
-                estimateConfidence: estimate.confidence,
-              }
-            : {}),
         },
       });
     } catch (dbErr) {
@@ -280,17 +161,12 @@ export async function POST(request: NextRequest) {
       // it. Only this site's own team email waits for its result, further
       // down, and that wait is inside after() too.
       const location = (data.propertyProfile as { city?: string; zip?: string } | null) ?? null;
-      // What this site's team email shows and the fields below do not, in two
-      // lists (see consultationTeamNotes.ts). teamNotes is printed under "From
-      // the website" and never carries a cost, margin or other internal
-      // figure: a "New lead" email is copied into HubSpot. teamInternalNotes
-      // is the internal breakdown for a request with a planning range,
-      // printed under "Internal pricing" in an email P5 does not copy there.
+      // What this site's team email shows and the fields below do not: the
+      // dashboard link, the parcel record and how the visitor found the site.
+      // Never a price: this site computes none (see consultationTeamNotes.ts).
       let teamNotes: string[] = [];
-      let teamInternalNotes: string[] = [];
       try {
-        teamNotes = buildConsultationTeamNotes({ estimate, profile: crmProfile, attribution: data.attribution });
-        teamInternalNotes = buildConsultationInternalNotes({ estimate });
+        teamNotes = buildConsultationTeamNotes({ profile: crmProfile, attribution: data.attribution });
       } catch (notesErr) {
         console.error("[p5-intake] Team notes could not be built:", notesErr);
       }
@@ -309,11 +185,6 @@ export async function POST(request: NextRequest) {
         preferredContact: data.preferredContact,
         bestTime: data.requestKind === "callback" ? data.bestTimeToCall : undefined,
         teamNotes,
-        teamInternalNotes,
-        // The planning range as figures, customer amounts only, so P5 can
-        // create the QuickBooks customer and an unsent estimate. Never throws,
-        // and is nothing for a callback or a request without a range.
-        estimate: buildConsultationEstimate({ estimate, requestKind: data.requestKind }),
       });
       bridge = forwarding;
       try {
@@ -337,9 +208,6 @@ export async function POST(request: NextRequest) {
       preferredContact: data.preferredContact,
       requestKind: data.requestKind,
     };
-    // Share this between the claimed channels so every destination uses the
-    // same current pricing. A failure is persisted on each claimed channel.
-    const unitCostOverrides = readUnitCostOverrides();
     const lead = {
       name: data.name, phone: data.phone, email: data.email, address: data.address,
       zip: data.zip, projectType: data.projectType, message: data.message,
@@ -359,11 +227,10 @@ export async function POST(request: NextRequest) {
     const teamEmail: Promise<InquiryDeliveryResult | null> = deliverInquiryChannel(intake, {
       inquiryKey: intakeResult.inquiryKey, revisionKey: claimedRevisionKey, channel: "adminEmail",
       deliver: async () => {
-        const costs = await unitCostOverrides;
         const { client, fromEmail } = await getUncachableEmailClient();
         const from = formatFromAddress(fromEmail);
         const enrichment = (data.propertyProfile as PropertyEnrichment | null) ?? null;
-        const adminHtml = buildAdminEmailHtml(lead, estimate, enrichment, costs);
+        const adminHtml = buildAdminEmailHtml(lead, enrichment);
         await sendSiteTeamEmail({
           bridge,
           label: "consultation",
@@ -375,7 +242,7 @@ export async function POST(request: NextRequest) {
               // the admin email body still shows their preferred contact method.
               replyTo: data.email ? formatLeadReplyTo(data.name, data.email) : undefined,
               to: adminEmail,
-              subject: buildAdminSubject(lead, estimate),
+              subject: buildAdminSubject(lead),
               html: adminHtml,
               text: htmlToPlainText(adminHtml),
             }, { idempotencyKey: resendIdempotencyKey(intakeResult.inquiryKey, revisionKey, "admin", adminEmail) });
@@ -401,7 +268,6 @@ export async function POST(request: NextRequest) {
       deliverInquiryChannel(intake, {
         inquiryKey: intakeResult.inquiryKey, revisionKey: claimedRevisionKey, channel: "crm",
         deliver: async () => {
-          const costs = await unitCostOverrides;
           const result = await forwardToLeadDashboard({
       fullName: data.name, email: data.email, phone: data.phone,
       // Field names must match the dashboard's externalLeadSchema exactly; it
@@ -411,27 +277,13 @@ export async function POST(request: NextRequest) {
       state: (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.state || undefined,
       zip: data.zip || (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.zip || undefined,
       projectTypes: data.projectType ? [data.projectType] : [],
-      budgetRange: resolveBudgetRange(undefined, estimate),
-      projectScope: estimate
-        ? `${PROJECT_LABELS[estimate.project].label} - ${formatUsd(estimate.priceLow)} to ${formatUsd(estimate.priceHigh)} (${estimate.confidence})`
-        : undefined,
-      projectGoals: buildProjectGoals(estimate),
-      // The homeowner's own words stay in finalNotes; the estimate record goes
-      // to estimateSummary, which the dashboard sizes for it (20k vs 2k).
       finalNotes: data.message || undefined,
-      estimate: estimate ? buildLeadEstimateRecord(estimate, costs) : undefined,
       // Zoning, lot size, assessed value, owner and occupancy as structured
       // fields, alongside the same rows the admin email renders.
       property: buildLeadPropertyRecord(crmProfile),
-      // Structured intake fields the estimator can answer. See
-      // buildCrmIntakeFields for why the rest stay deliberately empty.
-      ...buildCrmIntakeFields(estimate),
-      estimateSummary: appendAttributionEvidence(buildLeadNotes(crmLead, estimate, crmProfile, costs),data.attribution),
-      estimateLow: estimate?.priceLow,
-      estimateHigh: estimate?.priceHigh,
-      estimateRange: estimate
-        ? `${formatUsd(estimate.priceLow)} to ${formatUsd(estimate.priceHigh)}`
-        : undefined,
+      // The whole request as text, in the notes field the dashboard keeps.
+      // No price: this site computes none.
+      estimateSummary: appendAttributionEvidence(buildLeadNotes(crmLead, crmProfile), data.attribution),
       source: "boiseconstruction.co",
           }, {
             idempotencyKey: `crm:${intakeResult.inquiryKey}:${revisionKey}`,
@@ -442,16 +294,15 @@ export async function POST(request: NextRequest) {
       ...(data.email ? [deliverInquiryChannel(intake, {
         inquiryKey: intakeResult.inquiryKey, revisionKey: claimedRevisionKey, channel: "customerEmail",
         deliver: async () => {
-          const costs = await unitCostOverrides;
           const { client, fromEmail } = await getUncachableEmailClient();
-          const customerHtml = buildCustomerEmailHtml(lead, estimate, costs);
+          const customerHtml = buildCustomerEmailHtml(lead);
           const customerResult = await client.emails.send({
             from: formatFromAddress(fromEmail),
             replyTo: getReplyToAddress(),
             to: data.email,
-            subject: buildCustomerSubject(lead, estimate),
+            subject: buildCustomerSubject(lead),
             html: customerHtml,
-            text: buildCustomerEmailText(lead, estimate, costs),
+            text: buildCustomerEmailText(lead),
           }, { idempotencyKey: resendIdempotencyKey(intakeResult.inquiryKey, revisionKey, "customer", data.email) });
           if (customerResult?.error) {
             throw new Error(`Customer email failed: ${customerResult.error.message}`);

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { buildCustomerEmailHtml, buildCustomerEmailText, buildCustomerSubject } from "../server/services/consultationEmail.ts";
 import { buildAdminEmailHtml } from "../server/services/consultationEmail.ts";
-import { buildRe10CustomerEmail } from "../server/services/re10Email.ts";
+import { buildRe10CustomerEmail } from "../server/services/retired/re10Email.ts";
 import { estimateEmail } from "../lib/p5/estimateEmail.ts";
 import { renderIntakeEmail } from "../lib/p5/intakeEmail.ts";
 import { emptyIntakeDetails, type IntakeSnapshot } from "../lib/p5/intakeContract.ts";
@@ -23,8 +23,7 @@ import {
   requestConfirmation,
   scheduleIntentFor,
 } from "../server/services/scheduleEmail.ts";
-import type { LeadContact, VerifiedEstimate } from "../server/services/consultationEmail.ts";
-import { EMPTY_REFINEMENTS } from "../shared/estimateEngine.ts";
+import type { LeadContact } from "../server/services/consultationEmail.ts";
 
 const BANNED = new RegExp(`${String.fromCharCode(0x2014)}|Perkins 5|showroom|\\bshop\\b`, "i");
 
@@ -65,7 +64,7 @@ test("the estimate wording is the approved text, kept in one place", () => {
   assert.equal(estimatePostscript().text, FAMILY_PS);
   assert.doesNotMatch(`${ADJUST} ${FAMILY_PS}`, BANNED);
   assert.doesNotMatch(`${ADJUST} ${FAMILY_PS}`, /\bquote\b|\bbid\b|near me|\bminutes?\b|\bhours?\b/i);
-  for (const file of ["lib/p5/estimateEmail.ts", "server/services/consultationEmail.ts", "server/services/re10Email.ts", "server/services/re10Lead.ts", "server/services/scheduleEmail.ts"]) {
+  for (const file of ["lib/p5/estimateEmail.ts", "server/services/consultationEmail.ts", "server/services/retired/consultationEstimateEmail.ts", "server/services/retired/re10Email.ts", "server/services/scheduleEmail.ts"]) {
     const source = readFileSync(file, "utf8");
     assert.ok(!source.includes("Anything else on your list"), `${file} reuses the P.S. from lib/p5/leadSchedule.ts`);
     assert.ok(!source.includes("It's easy to adjust"), `${file} reuses the adjust paragraph from lib/p5/leadSchedule.ts`);
@@ -147,14 +146,14 @@ test("a short request names the 1 hour walkthrough, and a callback names the 15 
   }
 });
 
-test("consultation emails keep the range, and the button follows the request", () => {
-  const quote = buildCustomerEmailHtml(lead(), null);
-  const callback = buildCustomerEmailHtml(lead({ requestKind: "callback", message: "CALLBACK REQUEST: please call 2085550102." }), null);
-  assert.equal(buildCustomerSubject(lead(), null), "We have your request, Ada");
+test("consultation emails carry no price, and the button follows the request", () => {
+  const quote = buildCustomerEmailHtml(lead());
+  const callback = buildCustomerEmailHtml(lead({ requestKind: "callback", message: "CALLBACK REQUEST: please call 2085550102." }));
+  assert.equal(buildCustomerSubject(lead()), "We have your request, Ada");
   assert.match(quote, /1 hour option for a home walkthrough/);
   assert.match(callback, /15 minute option for a phone consult/);
   assert.doesNotMatch(callback, /1 hour option/);
-  assert.match(buildCustomerEmailText(lead(), null), new RegExp(SCHEDULE_URL.replace(/[.]/g, "\\.")));
+  assert.match(buildCustomerEmailText(lead()), new RegExp(SCHEDULE_URL.replace(/[.]/g, "\\.")));
   for (const html of [quote, callback]) {
     assert.match(html, /background-color:#383837/);
     assert.match(html, /color:#ffffff/);
@@ -162,59 +161,30 @@ test("consultation emails keep the range, and the button follows the request", (
     assert.match(visible(html), /Hi Ada,/);
     assertNoEstimateWording(html, "request confirmation in the brand shell");
   }
-  assertNoEstimateWording(buildCustomerEmailText(lead(), null), "request confirmation text");
-  assertNoEstimateWording(buildCustomerEmailText(lead({ requestKind: "callback" }), null), "callback confirmation text");
+  assertNoEstimateWording(buildCustomerEmailText(lead()), "request confirmation text");
+  assertNoEstimateWording(buildCustomerEmailText(lead({ requestKind: "callback" })), "callback confirmation text");
 
-  const estimate = {
-    project: "custom-home",
-    finish: "mid-range",
-    sqft: 2000,
-    priceLow: 400000,
-    priceHigh: 500000,
-    roi: 0,
-    confidence: "early",
-    refinements: EMPTY_REFINEMENTS,
-    included: ["Foundation"],
-  } as VerifiedEstimate;
-  const withRange = buildCustomerEmailHtml(lead(), estimate);
-  const withRangeText = buildCustomerEmailText(lead(), estimate);
-  assert.equal(buildCustomerSubject(lead(), estimate), "Your custom home estimate from Boise Construction Co");
-  assert.match(withRange, /Schedule now/);
-  assert.match(withRange, /1 hour option/);
-  assert.match(withRangeText, /Schedule now: https:\/\/meetings-na2\.hubspot\.com\/client3/);
-  assert.match(visible(withRange), /Foundation/);
-
-  // An estimate email: "Hey", the invitation to adjust, one schedule link, and the family P.S. last.
-  assert.match(visible(withRange), /Hey Ada,/);
-  assert.match(withRangeText, /^Hey Ada,\n/);
-  assert.doesNotMatch(`${withRangeText}\n${visible(withRange)}`, /\bHi Ada\b/);
-  assertAdjustBeforeDisclaimer(withRange, "estimate email html");
-  assertAdjustBeforeDisclaimer(withRangeText, "estimate email text");
-  assertPostscriptClosesHtml(withRange, "estimate email");
-  assert.ok(withRange.indexOf("The Boise Construction Co team") < withRange.indexOf(FAMILY_PS), "the P.S. follows the sign-off");
-  assert.match(withRange, new RegExp(`<p style="[^"]*color:#F7F5F3;[^"]*">${FAMILY_PS.replace(/[.?]/g, "\\$&")}</p>`), "the P.S. is readable on the dark shell");
-  assert.ok(withRangeText.endsWith(`\n\nThe Boise Construction Co team\n\n${FAMILY_PS}`), "the P.S. is the last paragraph of the text, after the sign-off");
-  assert.equal(withRange.split(">Schedule now<").length - 1, 2, "one Schedule now button (Outlook and standard markup)");
-  assert.equal(withRangeText.split(SCHEDULE_URL).length - 1, 1, "the schedule link is written once");
-
-  // A phone consult request that carries a saved range opens as a request confirmation and keeps that wording.
-  const callbackRange = buildCustomerEmailHtml(lead({ requestKind: "callback" }), estimate);
-  const callbackRangeText = buildCustomerEmailText(lead({ requestKind: "callback" }), estimate);
-  assert.match(callbackRange, /15 minute option for a phone consult/);
-  assert.doesNotMatch(visible(callbackRange), /1 hour option/);
-  assert.match(visible(callbackRange), /Hi Ada, Thanks for reaching out to Boise Construction Co\. We have your request/);
-  assert.match(callbackRangeText, /^Hi Ada,\n/);
-  assertNoEstimateWording(`${callbackRange}\n${callbackRangeText}`, "callback with a saved range");
+  // This site's own planning range is retired (owner, 29 November 2026): a
+  // request email takes no estimate, even from a caller that still hands one
+  // over, and shows no dollar figure.
+  const stale = { project: "custom-home", finish: "mid-range", sqft: 2000, priceLow: 400000, priceHigh: 500000 };
+  const loose = { html: buildCustomerEmailHtml, text: buildCustomerEmailText, subject: buildCustomerSubject, admin: buildAdminEmailHtml } as unknown as Record<string, (...args: unknown[]) => string>;
+  assert.equal(loose.html(lead(), stale), quote);
+  assert.equal(loose.text(lead(), stale), buildCustomerEmailText(lead()));
+  assert.equal(loose.subject(lead(), stale), "We have your request, Ada");
   assert.equal(estimateLeadCard({ firstName: "Ada", brandName: "Boise Construction Co", project: "Custom Home", intent: "consult" }).aboutEstimate, false);
   assert.equal(estimateLeadCard({ firstName: "Ada", brandName: "Boise Construction Co", project: "Custom Home", intent: "walkthrough" }).aboutEstimate, true);
 
-  const admin = buildAdminEmailHtml(lead(), null, null);
-  const adminWithRange = buildAdminEmailHtml(lead(), estimate, null);
-  for (const html of [admin, adminWithRange]) {
-    assert.doesNotMatch(html, /Schedule now/);
-    assert.doesNotMatch(html, /meetings-na2\.hubspot\.com/);
-    assertNoEstimateWording(html, "team email");
+  const admin = buildAdminEmailHtml(lead(), null);
+  for (const html of [admin, quote, callback, loose.admin(lead(), stale)]) {
+    assert.doesNotMatch(visible(html), /\$\s?\d/, "no dollar figure in a request email");
+    assert.doesNotMatch(html, /400,?000|500,?000|Internal breakdown|planning range/i);
   }
+  assert.doesNotMatch(admin, /Schedule now/);
+  assert.doesNotMatch(admin, /meetings-na2\.hubspot\.com/);
+  assertNoEstimateWording(admin, "team email");
+  const source = readFileSync("server/services/consultationEmail.ts", "utf8");
+  assert.doesNotMatch(source, /estimateEngine|costCatalog|shared\/costs/, "the live request emails import no pricing engine");
 });
 
 test("the RE-10 customer email keeps its firm-price terms and adds the walkthrough button", () => {
