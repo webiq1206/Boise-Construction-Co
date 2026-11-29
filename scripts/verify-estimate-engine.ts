@@ -32,7 +32,7 @@ import {
   buildCustomerEmailHtml,
   buildAdminEmailHtml,
   buildEstimateSectionsHtml,
-} from "../server/services/consultationEmail";
+} from "../server/services/retired/consultationEstimateEmail";
 
 function assert(condition: boolean, message: string) {
   if (!condition) {

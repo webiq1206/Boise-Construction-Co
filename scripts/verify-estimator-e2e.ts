@@ -29,8 +29,8 @@ import { buildPlanningRange } from "../shared/costs/pricing";
 import { RULES_BY_PROJECT, BASELINE_SQFT } from "../shared/costs/scopeRules";
 import { resolveQuotedRange, resolveInternalEstimate } from "../shared/costs/resolve";
 import { assessBudget } from "../shared/costs/budget";
-import { buildCustomerEmailHtml, buildAdminEmailHtml } from "../server/services/consultationEmail";
-import { buildLeadEstimateRecord } from "../server/services/leadRecord";
+import { buildCustomerEmailHtml, buildAdminEmailHtml } from "../server/services/retired/consultationEstimateEmail";
+import { buildLeadEstimateRecord } from "../server/services/retired/leadEstimateRecord";
 import {
   EMPTY_REFINEMENTS,
   calculateEstimate,

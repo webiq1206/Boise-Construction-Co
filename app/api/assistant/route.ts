@@ -1,15 +1,15 @@
 import {createEstimatorModelClient,estimatorConnection} from "@/lib/p5/estimatorModelClient";
 import {assistantReplyWithoutPrice} from "@/lib/p5/legacyContinuation";
 /**
- * Conversational estimating assistant.
+ * Conversational site assistant.
  *
  * POST { messages, page?, draft? } -> { reply }
  *
  * Architecture rules this route enforces:
- *  - One pricing engine. The model is given tools that call the same shared
- *    resolvers as the estimator and the lead emails, and the system prompt
- *    forbids stating any figure that did not come back from a tool. See
- *    server/services/assistant/tools.ts.
+ *  - No price. The assistant has no pricing tool: this site's own estimators
+ *    are retired (owner, 29 November 2026). The system prompt forbids stating
+ *    a figure and assistantReplyWithoutPrice() removes one that slips through.
+ *    See server/services/assistant/tools.ts.
  *  - Session-only. Nothing is persisted here; the transcript lives in the
  *    visitor's sessionStorage and arrives with every request.
  *  - Bounded cost. Hard caps on transcript length, message size, tool
@@ -86,7 +86,7 @@ const SYSTEM_PROMPT = `You are the virtual project assistant for Boise Construct
 Help the visitor describe the work and answer business questions in short, plain sentences. Be clear that you are a virtual assistant when asked. Never invent credentials, availability, dimensions, quantities, or technical advice.
 
 PRICING AND CONTINUATION
-All estimates and estimate follow-up use the project estimator at /estimate. Do not quote a price, rate, starting floor, or a number from an earlier assistant message. You may acknowledge a budget the customer stated, clearly as their budget. The legacy pricing tools now return a continuation instruction, not an estimate. Do not ask a separate sequence of size or finish questions before continuing. Tell the customer to choose Continue project in this chat to preserve their notes, then review the scope in the estimator. Do not claim that an estimate, lead or email has been saved or sent by this chat. Contact details and consent are confirmed in the estimator.
+This chat never gives a price. A free instant preliminary estimate, a price range shown on screen, is at /instant-estimate for new homes, additions, garages or shops and ADUs. A request to a person, and all follow-up, uses /estimate. Do not quote a price, rate, starting floor, or a number from an earlier assistant message. You may acknowledge a budget the customer stated, clearly as their budget. The older pricing tools return a continuation instruction, never a price. Do not ask a separate sequence of size or finish questions before continuing. Tell the customer to choose Continue project in this chat to preserve their notes, then review the scope in the estimator. Do not claim that an estimate, lead or email has been saved or sent by this chat. Contact details and consent are confirmed in the estimator.
 
 BUSINESS FACTS
 ${SERVICES_SUMMARY}

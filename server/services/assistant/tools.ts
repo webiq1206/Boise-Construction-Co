@@ -1,217 +1,37 @@
-import {estimatorContinuation} from "@/lib/p5/legacyContinuation";
+import { estimatorContinuation } from "@/lib/p5/legacyContinuation";
 /**
- * Tool layer for the conversational estimating assistant.
+ * Tool layer for the site assistant.
  *
- * Every number the assistant quotes comes out of these executors, and every
- * executor calls the same shared engines the estimator, the lead emails and
- * the RE-10 flow already use. The model NEVER computes a price itself: the
- * system prompt forbids it, and these tools are the only pricing surface it
- * is given. If a figure did not come back from calculate_estimate or
- * price_re10_repairs, it does not go in a reply.
- *
- * calculate_estimate reproduces the lead route's verifyEstimate math exactly
- * (countVisibleUserRefinements / getMaxRefinementFields -> detailRatio ->
- * resolveQuotedRange), so a range quoted in chat is byte-identical to what
- * the on-page estimator and the estimate email would show for the same
- * answers.
+ * The assistant prices nothing. This site's own planning range and repair
+ * pricing were retired (owner, 29 November 2026: nothing may use the old
+ * estimators), so no pricing engine is imported here. The three older tool
+ * names stay because the model may still call them and the shared entry-point
+ * test pins them: each answers with the continuation, never a price, a saved
+ * estimate or a lead. A price range comes from the instant estimate at
+ * /instant-estimate; a request to a person goes through /estimate, where the
+ * visitor's contact details and consent are taken.
  */
 import { z } from "zod";
 import type Anthropic from "@anthropic-ai/sdk";
-import { resolveQuotedRange } from "@/shared/costs/resolve";
-import {
-  estimateRe10,
-  type RepairItemInput,
-  type Re10Context,
-} from "@/shared/costs/re10Repairs";
-import {
-  EMPTY_REFINEMENTS,
-  countVisibleUserRefinements,
-  getMaxRefinementFields,
-  getProjectSizeConfig,
-  getSetRefinementKeys,
-  normalizeFinishLevel,
-  PROJECT_LABELS,
-  type EstimateRefinements,
-} from "@/shared/estimateEngine";
-import {
-  estimateSchema,
-  finishLevelSchema,
-  projectTypeSchema,
-  refinementsSchema,
-} from "@/shared/estimatePayload";
 import { SERVICES, SERVICE_AREA_CITIES } from "@/shared/contentData";
 import { HOW_WE_BUILD_STEPS } from "@/shared/siteContent";
 import { SITE_CONFIG } from "@/shared/siteConfig";
-
-/* ─────────────────────────────────────────────────────── input validation */
-
-const calculateInputSchema = z.object({
-  project: projectTypeSchema,
-  finish: finishLevelSchema,
-  sqft: z.number().int().positive(),
-  refinements: refinementsSchema,
-});
-
-const re10InputSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        description: z.string().min(1).max(300),
-        kind: z.string().min(1).max(60),
-        quantity: z.number().int().min(1).max(50).optional(),
-        location: z.string().max(120).optional(),
-      }),
-    )
-    .min(1)
-    .max(40),
-  context: z
-    .object({
-      occupancy: z.enum(["occupied", "vacant", "unknown"]).optional(),
-      access: z.enum(["standard", "limited", "difficult"]).optional(),
-      daysToDeadline: z.number().int().min(0).max(365).nullable().optional(),
-      hasInspectionReport: z.boolean().optional(),
-    })
-    .optional(),
-});
 
 const businessInfoSchema = z.object({
   topic: z.enum(["services", "service_areas", "process", "contact", "company"]),
 });
 
-const submitLeadSchema = z.object({
-  name: z.string().min(2).max(120),
-  email: z.string().email(),
-  phone: z.string().max(30).optional(),
-  zip: z.string().max(10).optional(),
-  buildArea: z.string().max(160).optional(),
-  notes: z.string().max(500).optional(),
-  estimate: z
-    .object({
-      project: projectTypeSchema,
-      finish: finishLevelSchema,
-      sqft: z.number().int().positive(),
-      refinements: refinementsSchema,
-    })
-    .optional(),
-});
-
-/* ────────────────────────────────────────────────────────── tool schemas */
-
-const REFINEMENTS_JSON_SCHEMA = {
-  type: "object" as const,
-  description:
-    "Only include keys the visitor has actually answered. Omitted keys mean 'not discussed yet' and never move the price.",
-  properties: {
-    planningStage: {
-      type: "string",
-      enum: ["have-plans", "plans-in-progress", "need-plans", "exploring"],
-      description:
-        "How far along their plans are. Narrows the quoted band as certainty rises.",
-    },
-    stories: { type: "integer", minimum: 1, maximum: 2 },
-    bathroomCount: { type: "integer", minimum: 0, maximum: 12 },
-    kitchenIncluded: { type: "boolean" },
-    garageBays: { type: "string", enum: ["none", "two", "three", "four"] },
-    garageSqft: { type: "integer", minimum: 0, maximum: 2400 },
-    basementType: { type: "string", enum: ["none", "unfinished", "finished"] },
-    basementSqft: { type: "integer", minimum: 0, maximum: 6000 },
-    lotServices: {
-      type: "string",
-      enum: ["city", "well-septic", "unsure"],
-      description: "City utilities vs well and septic.",
-    },
-    siteDifficulty: { type: "string", enum: ["simple", "moderate", "steep"] },
-    utilitiesAtLot: { type: "boolean" },
-    drivewayLength: { type: "integer", minimum: 0, maximum: 2000, description: "Feet of driveway." },
-    coveredOutdoor: {
-      type: "integer",
-      minimum: 0,
-      maximum: 4000,
-      description: "Covered patio / outdoor living square feet.",
-    },
-    shopSize: { type: "integer", minimum: 0, maximum: 20000, description: "Shop square feet (shop homes)." },
-    layoutChanges: { type: "string", enum: ["none", "moderate", "major"], description: "Remodels only." },
-    plumbingElectrical: { type: "string", enum: ["cosmetic", "partial", "full"], description: "Remodels only." },
-    cabinetTier: { type: "string", enum: ["standard", "semi-custom", "custom"], description: "Kitchen remodels." },
-    fixtureCount: { type: "integer", minimum: 1, maximum: 8, description: "Bathroom remodels." },
-    aduConfig: { type: "string", enum: ["detached", "attached"], description: "ADU projects only." },
-  },
-} as const;
+const CONTINUE =
+  "Continue the customer project in /estimate. This action returns no price and sends no lead. Do not collect extra measurements before continuing.";
+const NO_INPUT = { type: "object" as const, properties: {} };
 
 export const ASSISTANT_TOOLS: Anthropic.Messages.Tool[] = [
-  {
-    name: "calculate_estimate",
-    description: "Continue the customer project in /estimate. This action returns no price and sends no lead. Do not collect extra measurements before continuing.",
-    input_schema: {
-      type: "object",
-      properties: {
-        project: {
-          type: "string",
-          enum: [
-            "custom-home",
-            "semi-custom-home",
-            "build-on-your-lot",
-            "shop-home",
-            "kitchen",
-            "bathroom",
-            "whole-home",
-            "addition",
-            "adu",
-            "basement",
-          ],
-        },
-        finish: {
-          type: "string",
-          enum: ["refresh", "mid-range", "high-end", "luxury"],
-          description:
-            "Finish level. 'mid-range' is the typical default when the visitor is unsure. 'refresh' is not offered for additions, ADUs or basements.",
-        },
-        sqft: { type: "integer", description: "Project square footage (finished living space)." },
-        refinements: REFINEMENTS_JSON_SCHEMA,
-      },
-      required: ["project", "finish", "sqft"],
-    },
-  },
-  {
-    name: "price_re10_repairs",
-    description: "Continue the customer project in /estimate. This action returns no price and sends no lead. Do not collect extra measurements before continuing.",
-    input_schema: {
-      type: "object",
-      properties: {
-        items: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              description: { type: "string", description: "The repair in the visitor's words." },
-              kind: {
-                type: "string",
-                description:
-                  "Closest catalog kind. Valid kinds: drywall-patch, drywall-repaint-wall, interior-paint-room, exterior-paint-spot, trim-repair, interior-door-adjust, interior-door-replace, door-hardware, cabinet-repair, handrail-repair, handrail-replace, stair-tread-repair, shelving-repair, flooring-patch, tile-repair, carpet-repair, faucet-replace, toilet-repair, supply-valve-replace, drain-leak-repair, water-heater-replace, outlet-switch-replace, gfci-install, light-fixture-replace, smoke-detector, electrical-cover-plates, siding-repair, exterior-trim-repair, caulking-weatherproofing, deck-board-repair, deck-railing-repair, fence-gate-repair, gutter-repair, window-seal-repair, roof-minor-repair, safety-correction, general-minor-repair, chimney-repair, bath-exhaust-vent, crawlspace-vapor-barrier, crawlspace-insulation, crawlspace-cleanout, hose-bib-repair, irrigation-repair. If nothing fits, pass the visitor's wording as kind and it will be flagged for review.",
-              },
-              quantity: { type: "integer", minimum: 1 },
-              location: { type: "string" },
-            },
-            required: ["description", "kind"],
-          },
-        },
-        context: {
-          type: "object",
-          properties: {
-            occupancy: { type: "string", enum: ["occupied", "vacant", "unknown"] },
-            access: { type: "string", enum: ["standard", "limited", "difficult"] },
-            daysToDeadline: { type: "integer", description: "Days until the closing/repair deadline." },
-            hasInspectionReport: { type: "boolean" },
-          },
-        },
-      },
-      required: ["items"],
-    },
-  },
+  { name: "calculate_estimate", description: CONTINUE, input_schema: NO_INPUT },
+  { name: "price_re10_repairs", description: CONTINUE, input_schema: NO_INPUT },
   {
     name: "get_business_info",
     description:
-      "Look up verified facts about Boise Construction Co: services offered with planning-from prices, service areas, the build process, and contact details. Use this instead of recalling facts from memory.",
+      "Look up verified facts about Boise Construction Co: services offered, service areas, the build process, and contact details. Use this instead of recalling facts from memory.",
     input_schema: {
       type: "object",
       properties: {
@@ -223,144 +43,8 @@ export const ASSISTANT_TOOLS: Anthropic.Messages.Tool[] = [
       required: ["topic"],
     },
   },
-  {
-    name: "submit_lead",
-    description: "Continue the customer project in /estimate. This action returns no price and sends no lead. Do not collect extra measurements before continuing.",
-    input_schema: {
-      type: "object",
-      properties: {
-        name: { type: "string" },
-        email: { type: "string" },
-        phone: { type: "string", description: "Optional. 10-digit US phone if provided." },
-        zip: { type: "string" },
-        buildArea: { type: "string", description: "City or area they plan to build in." },
-        notes: { type: "string", description: "Anything else the visitor asked to pass along." },
-        estimate: {
-          type: "object",
-          description:
-            "The most recent estimate calculated in this conversation, if any. Pass the exact same inputs you last gave calculate_estimate.",
-          properties: {
-            project: { type: "string" },
-            finish: { type: "string" },
-            sqft: { type: "integer" },
-            refinements: REFINEMENTS_JSON_SCHEMA,
-          },
-          required: ["project", "finish", "sqft"],
-        },
-      },
-      required: ["name", "email"],
-    },
-  },
+  { name: "submit_lead", description: CONTINUE, input_schema: NO_INPUT },
 ];
-
-/* ───────────────────────────────────────────────────────────── executors */
-
-function usd(n: number): string {
-  return `$${Math.round(n).toLocaleString("en-US")}`;
-}
-
-/**
- * The estimator's own math, verbatim: detail ratio from the set refinement
- * keys, quoted range from the shared line-item resolver.
- */
-function runSharedEstimate(
-  project: z.infer<typeof projectTypeSchema>,
-  finish: z.infer<typeof finishLevelSchema>,
-  sqft: number,
-  rawRefinements: z.infer<typeof refinementsSchema>,
-): { priceLow: number; priceHigh: number; refinements: EstimateRefinements } | null {
-  const refinements: EstimateRefinements = {
-    ...EMPTY_REFINEMENTS,
-    ...(rawRefinements ?? {}),
-  } as EstimateRefinements;
-  const detailCount = countVisibleUserRefinements(project, getSetRefinementKeys(refinements));
-  const maxFields = getMaxRefinementFields(project);
-  const range = resolveQuotedRange(
-    project,
-    normalizeFinishLevel(project, finish),
-    sqft,
-    refinements,
-    maxFields > 0 ? detailCount / maxFields : 0,
-  );
-  return range ? { ...range, refinements } : null;
-}
-
-function executeCalculateEstimate(input: unknown): string {
-  const parsed = calculateInputSchema.safeParse(input);
-  if (!parsed.success) {
-    return JSON.stringify({ error: "Invalid input", details: parsed.error.flatten().fieldErrors });
-  }
-  const { project, finish, sqft, refinements } = parsed.data;
-
-  const sizeConfig = getProjectSizeConfig(project);
-  if (sqft < sizeConfig.min || sqft > sizeConfig.max) {
-    return JSON.stringify({
-      error: "sqft_out_of_range",
-      message: `${PROJECT_LABELS[project].label} is priced between ${sizeConfig.min.toLocaleString()} and ${sizeConfig.max.toLocaleString()} sqft. Ask the visitor to confirm their size, or explain that a project outside this range needs a conversation with the team.`,
-      min: sizeConfig.min,
-      max: sizeConfig.max,
-    });
-  }
-
-  const result = runSharedEstimate(project, finish, sqft, refinements);
-  if (!result) {
-    return JSON.stringify({
-      error: "not_priceable",
-      message:
-        "This combination cannot be priced by the estimator. Offer to connect the visitor with the team instead.",
-    });
-  }
-
-  const normalizedFinish = normalizeFinishLevel(project, finish);
-  return JSON.stringify({
-    project,
-    finish: normalizedFinish,
-    ...(normalizedFinish !== finish
-      ? { note: `'${finish}' is not offered for this project; priced at '${normalizedFinish}'.` }
-      : {}),
-    sqft,
-    priceLow: result.priceLow,
-    priceHigh: result.priceHigh,
-    formattedRange: `${usd(result.priceLow)} to ${usd(result.priceHigh)}`,
-    disclaimer:
-      "Planning range, not a bid. The exact number comes from a line-item budget after a consultation.",
-  });
-}
-
-function executePriceRe10(input: unknown): string {
-  const parsed = re10InputSchema.safeParse(input);
-  if (!parsed.success) {
-    return JSON.stringify({ error: "Invalid input", details: parsed.error.flatten().fieldErrors });
-  }
-  const items: RepairItemInput[] = parsed.data.items.map((item, i) => ({
-    id: String(i + 1),
-    description: item.description,
-    // Free-text kinds that miss the catalog land in the estimate's review
-    // list rather than being silently priced - estimateRe10's own contract.
-    kind: item.kind as RepairItemInput["kind"],
-    quantity: item.quantity,
-    location: item.location,
-  }));
-  const ctx: Re10Context = {
-    occupancy: parsed.data.context?.occupancy,
-    access: parsed.data.context?.access,
-    daysToDeadline: parsed.data.context?.daysToDeadline ?? undefined,
-    hasInspectionReport: parsed.data.context?.hasInspectionReport,
-  };
-  const e = estimateRe10(items, ctx);
-  return JSON.stringify({
-    low: e.low,
-    high: e.high,
-    quotedPrice: e.quotedPrice,
-    formattedRange: `${usd(e.low)} to ${usd(e.high)}`,
-    formattedQuote: usd(e.quotedPrice),
-    needsReview: e.review.map((r) => r.input.description),
-    reviewNote:
-      e.review.length > 0
-        ? "Items under needsReview are NOT included in the price. Tell the visitor those need a quick human review before they can be quoted."
-        : undefined,
-  });
-}
 
 function executeGetBusinessInfo(input: unknown): string {
   const parsed = businessInfoSchema.safeParse(input);
@@ -374,7 +58,7 @@ function executeGetBusinessInfo(input: unknown): string {
           description: s.shortDescription,
           page: `/services/${s.slug}`,
         })),
-        note: "Project pricing is available in the project estimator.",
+        note: "A preliminary price range is available from the instant estimate at /instant-estimate.",
       });
     case "service_areas":
       return JSON.stringify({
@@ -393,7 +77,8 @@ function executeGetBusinessInfo(input: unknown): string {
         location: SITE_CONFIG.address.cityState,
         serviceArea: SITE_CONFIG.address.serviceArea,
         consultationPage: "/consultation",
-        estimatorPage: "/estimate",
+        requestPage: "/estimate",
+        instantEstimatePage: "/instant-estimate",
       });
     case "company":
       return JSON.stringify({
@@ -407,109 +92,18 @@ function executeGetBusinessInfo(input: unknown): string {
   }
 }
 
-async function executeSubmitLead(input: unknown, origin: string): Promise<string> {
-  const parsed = submitLeadSchema.safeParse(input);
-  if (!parsed.success) {
-    return JSON.stringify({ error: "Invalid input", details: parsed.error.flatten().fieldErrors });
-  }
-  const data = parsed.data;
-
-  /* Rebuild the estimate payload server-side from the raw inputs, through the
-     same shared math, so the lead route's re-verification sees numbers that
-     already match its own. */
-  let estimatePayload: z.infer<typeof estimateSchema> | undefined;
-  let projectTypeLabel = "General inquiry (assistant chat)";
-  if (data.estimate) {
-    const result = runSharedEstimate(
-      data.estimate.project,
-      data.estimate.finish,
-      data.estimate.sqft,
-      data.estimate.refinements,
-    );
-    if (result) {
-      projectTypeLabel = PROJECT_LABELS[data.estimate.project].label;
-      estimatePayload = {
-        project: data.estimate.project,
-        finish: normalizeFinishLevel(data.estimate.project, data.estimate.finish),
-        sqft: data.estimate.sqft,
-        priceLow: result.priceLow,
-        priceHigh: result.priceHigh,
-        roi: 0,
-        refinements: data.estimate.refinements ?? null,
-      };
-    }
-  }
-
-  /* No estimate yet is still a lead: the route stores it without one. But the
-     route requires an `estimate` object, so a contact-only lead goes through
-     the consultation body shape instead. */
-  const endpoint = estimatePayload ? "/api/estimate-lead" : "/api/consultation";
-  const body = estimatePayload
-    ? {
-        name: data.name,
-        email: data.email,
-        phone: data.phone ?? "",
-        projectType: projectTypeLabel,
-        zip: data.zip,
-        buildArea: data.buildArea,
-        estimate: estimatePayload,
-      }
-    : {
-        name: data.name,
-        email: data.email,
-        phone: data.phone ?? "",
-        projectType: projectTypeLabel,
-        zip: data.zip,
-        message: [
-          "Submitted via assistant chat",
-          data.buildArea ? `Planned build area: ${data.buildArea}` : null,
-          data.notes ?? null,
-        ]
-          .filter(Boolean)
-          .join(" | "),
-      };
-
-  try {
-    const res = await fetch(`${origin}${endpoint}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error(`[assistant] submit_lead ${endpoint} failed: ${res.status} ${detail.slice(0, 300)}`);
-      return JSON.stringify({
-        error: "submission_failed",
-        message: `The submission did not go through. Apologize and give the visitor the phone number ${SITE_CONFIG.phone} or the consultation page /consultation instead.`,
-      });
-    }
-    return JSON.stringify({
-      success: true,
-      message: `Lead submitted. A confirmation email should follow at ${data.email}, and the team will reach out to answer the visitor's questions and help with the next step. Do not promise a response time.`,
-    });
-  } catch (err) {
-    console.error("[assistant] submit_lead error:", err);
-    return JSON.stringify({
-      error: "submission_failed",
-      message: `The submission did not go through. Apologize and give the visitor the phone number ${SITE_CONFIG.phone} or the consultation page /consultation instead.`,
-    });
-  }
-}
-
 export async function executeAssistantTool(
   name: string,
   input: unknown,
-  origin: string,
+  _origin: string,
 ): Promise<string> {
   switch (name) {
     case "calculate_estimate":
-      return JSON.stringify(estimatorContinuation());
     case "price_re10_repairs":
+    case "submit_lead":
       return JSON.stringify(estimatorContinuation());
     case "get_business_info":
       return executeGetBusinessInfo(input);
-    case "submit_lead":
-      return JSON.stringify(estimatorContinuation());
     default:
       return JSON.stringify({ error: `Unknown tool: ${name}` });
   }

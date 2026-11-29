@@ -196,15 +196,15 @@ export const detailsDestinations: DetailsDestinations = {
         message: lead.message ?? "",
         requestKind: (lead.message ?? "").includes(CALLBACK_MARKER) ? "callback" : "quote",
       };
-      const html = buildCustomerEmailHtml(contact, null);
+      const html = buildCustomerEmailHtml(contact);
       const sent = await client.emails.send(
         {
           from: formatFromAddress(),
           replyTo: getReplyToAddress(),
           to: lead.email,
-          subject: buildCustomerSubject(contact, null),
+          subject: buildCustomerSubject(contact),
           html,
-          text: buildCustomerEmailText(contact, null),
+          text: buildCustomerEmailText(contact),
         },
         { idempotencyKey: `consultation-customer-${lead.inquiryKey}` },
       );

@@ -141,59 +141,13 @@ export type ConsultationBridgeInput = {
    * which enforces that.
    */
   teamNotes?: ReadonlyArray<string>;
-  /**
-   * Plain "Label: value" lines P5 prints in its team email under "Internal
-   * pricing". This is where cost, margin, markup, gross profit, contingency,
-   * overhead, per-trade amounts and the wording of pricing checks go. When any
-   * are present P5 sends the email as "Lead and pricing: ..." and not as "New
-   * lead: ...", and its inbox sync copies only "New lead" mail into HubSpot, so
-   * these figures never reach HubSpot. Never move one of these lines into
-   * teamNotes.
-   */
-  teamInternalNotes?: ReadonlyArray<string>;
-  /**
-   * The planning range as figures, so P5 can create the QuickBooks customer
-   * and an UNSENT estimate (owner decision, 13 and 17 November 2026). Step 1
-   * with a planning range only: never for a callback, never for Step 2.
-   * CUSTOMER amounts only, in every field. Build it with
-   * buildConsultationEstimate() in server/services/consultationTeamNotes.ts.
-   */
-  estimate?: P5PlanningEstimate | null;
 };
-
-/** One line of the customer price. Never a cost, margin or other internal figure. */
-export type P5EstimateLine = {
-  title: string;
-  description?: string;
-  quantity?: number;
-  unit?: string;
-  /** The CUSTOMER amount for this line, in dollars, rounded to cents. */
-  amount: number;
-  division?: string;
-};
-
-/** The P5 intake contract for `estimate` (its docs/lead-intake-contract.md). */
-export type P5PlanningEstimate = {
-  kind: "planning-range";
-  /** The range the customer was shown. */
-  low: number;
-  high: number;
-  label?: string;
-  /** Only ever the boolean true, and only because this site's server recomputed the range itself. */
-  verified?: true;
-  /** The one figure for QuickBooks when there are no lines. With lines P5 uses their sum. */
-  base?: number;
-  lines?: P5EstimateLine[];
-};
-
-export const P5_ESTIMATE_MAX_LINES = 60;
 
 /** P5 sends its team email before it answers and reports the outcome as `alert`. */
 export const P5_TEAM_ALERT_MODE = "confirm";
 
-/** The P5 contract for team_notes and team_internal_notes. */
+/** The P5 contract for team_notes. */
 export const P5_TEAM_NOTES_MAX_LINES = 40;
-export const P5_TEAM_INTERNAL_NOTES_MAX_LINES = 60;
 export const P5_TEAM_NOTE_MAX_LENGTH = 300;
 
 /**
@@ -229,7 +183,7 @@ export function parseP5TeamAlert(answer: unknown): P5TeamAlert {
 /**
  * Makes any list of lines fit the P5 contract: single lines, no control
  * characters, at most P5_TEAM_NOTE_MAX_LENGTH characters each and at most
- * maxLines of them (40 for team_notes, 60 for team_internal_notes). Order is
+ * maxLines of them (40 for team_notes). Order is
  * kept, so callers put the lines the team needs most first.
  *
  * This is only the shape. What may be said in team_notes (never an internal
@@ -361,12 +315,8 @@ export function buildP5IntakePayload(input: ConsultationBridgeInput): Record<str
   body.team_alert = P5_TEAM_ALERT_MODE;
   const teamNotes = sanitizeTeamNotes(input.teamNotes);
   if (teamNotes.length) body.team_notes = teamNotes;
-  const teamInternalNotes = sanitizeTeamNotes(input.teamInternalNotes, P5_TEAM_INTERNAL_NOTES_MAX_LINES);
-  if (teamInternalNotes.length) body.team_internal_notes = teamInternalNotes;
-  // A callback and the details step never carry an estimate, whatever a caller passes.
-  if (input.estimate && input.submissionKind !== "details" && input.requestKind !== "callback") {
-    body.estimate = input.estimate;
-  }
+  // This site prices nothing of its own (owner, 29 November 2026), so a request
+  // never carries team_internal_notes or an estimate.
   return body;
 }
 

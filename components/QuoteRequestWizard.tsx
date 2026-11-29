@@ -16,9 +16,6 @@ import { MAX_LEAD_FILES } from "@/shared/leadFiles";
 import { BEST_TIMES } from "@/shared/quoteFormChoices";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { StoredEstimate } from "@/shared/estimateEngine";
-import { FINISH_LABELS, PROJECT_LABELS, formatPlanningCurrency } from "@/shared/estimateEngine";
-import { DisplayNum } from "@/components/marketing/DisplayNum";
 import { CTA_FORM_CALLBACK, CTA_FORM_SEND } from "@/shared/ctaCopy";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 import { trackEvent, trackClaimedLeadConversion } from "@/lib/analytics";
@@ -70,8 +67,9 @@ import { AppFrame } from "@/components/estimate/wizard";
  * uploaded on its own (/api/consultation/files) and its link is sent to the
  * team as details on the same request. The lead never waits on an upload.
  *
- * Kept exactly as before: the endpoint and field names, the attached planning
- * range from the calculator (the server re-prices it), the honeypot and dwell
+ * No price rides along: this site's own planning range is retired (owner,
+ * 29 November 2026), so a request never carries one. Kept exactly as before:
+ * the endpoint and field names, the honeypot and dwell
  * time, the session draft, the lead prefill, form_start / form_error, the
  * claimed generate_lead conversion (GA4, Meta, attribution) and the delegated
  * call and text tracking (any tel: or sms: link).
@@ -283,8 +281,6 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
   };
   const formId = mode === "app" ? FORM_ID : `${FORM_ID}-${uid}`;
 
-  const [estimate, setEstimate] = useState<StoredEstimate | null>(null);
-  const [attached, setAttached] = useState(true);
   const [success, setSuccess] = useState(false);
   const [submitted, setSubmitted] = useState<FormData | null>(null);
   // The Step 1 dropdown of optional fields (email, how to reach you); closed until asked for.
@@ -301,7 +297,6 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
   // must not fall through to a native GET submit that puts the fields in the URL.
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
-  const lastKeyRef = useRef<string | null>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const formMountedAtRef = useRef(Date.now());
   const draftHydrated = useRef(false);
@@ -372,30 +367,12 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
     return () => window.removeEventListener(PREFILL_UPDATED_EVENT, applyPrefill);
   }, [getValues, setValue]);
 
-  // A planning range built in the calculator rides along; the server re-prices it.
+  // A planning range an older page left in this tab is cleared, never sent.
   useEffect(() => {
-    function loadEstimate() {
-      try {
-        const raw = sessionStorage.getItem("brc_estimate");
-        if (!raw) {
-          lastKeyRef.current = null;
-          setEstimate(null);
-          return;
-        }
-        const parsed: StoredEstimate = JSON.parse(raw);
-        if (!parsed.project || !parsed.finish || !parsed.sqft || !parsed.priceLow) return;
-        const key = `${parsed.project}|${parsed.finish}|${parsed.sqft}|${parsed.priceLow}|${parsed.priceHigh}|${parsed.confidenceLabel}`;
-        if (key === lastKeyRef.current) return;
-        lastKeyRef.current = key;
-        setEstimate(parsed);
-        setAttached(true);
-        setValue("projectType", parsed.project, { shouldValidate: false });
-      } catch {}
-    }
-    loadEstimate();
-    window.addEventListener("brc_estimate_updated", loadEstimate);
-    return () => window.removeEventListener("brc_estimate_updated", loadEstimate);
-  }, [setValue]);
+    try {
+      sessionStorage.removeItem("brc_estimate");
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (!success) return;
@@ -501,21 +478,6 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
         zip: isCallback ? "" : deriveZip(data.address),
         propertyProfile: null,
         skipEmail: hasPassedGate() ? true : undefined,
-        estimate:
-          estimate && attached
-            ? {
-                project: estimate.project,
-                finish: estimate.finish,
-                priceLow: estimate.priceLow,
-                priceHigh: estimate.priceHigh,
-                roi: estimate.roi,
-                confidence: estimate.confidenceLabel,
-                sqft: estimate.sqft,
-                refinements: estimate.refinements,
-                layoutLabel: estimate.layoutLabel,
-                upgradeLabels: estimate.upgradeLabels,
-              }
-            : null,
       };
       const res = await fetch("/api/consultation", {
         method: "POST",
@@ -568,7 +530,7 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
         ga4Params: {
           form: "consultation",
           project_type: projectType,
-          has_estimate: !!estimate && attached,
+          has_estimate: false,
         },
         metaParams: {
           content_name: projectType,
@@ -718,8 +680,6 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
     return successBlock;
   }
 
-  const projectLabel = estimate?.project ? PROJECT_LABELS[estimate.project]?.label : null;
-  const finishLabel = estimate?.finish ? FINISH_LABELS[estimate.finish]?.label : null;
   const modeOptions = [
     { value: false, label: "Send a request", text: "Send a request", testId: "request-mode-quote" },
     { value: true, label: "Have us call you", text: "have us call you", testId: "request-mode-callback" },
@@ -1006,22 +966,6 @@ export function QuoteRequestWizard({ onRevise: _onRevise, showTrust: _showTrust 
           </fieldset>
             </div>
           </details>
-
-          {estimate && attached && (
-            <p className={t.small} data-testid="text-estimate-summary">
-              Range attached:{" "}
-              <span data-testid="text-estimate-range">
-                <DisplayNum>
-                  {formatPlanningCurrency(estimate.priceLow)} to {formatPlanningCurrency(estimate.priceHigh)}
-                </DisplayNum>
-              </span>
-              {projectLabel ? ` · ${projectLabel}` : ""}
-              {finishLabel ? ` · ${finishLabel}` : ""}.{" "}
-              <button type="button" onClick={() => setAttached(false)} className={t.link} data-testid="button-drop-estimate">
-                Remove
-              </button>
-            </p>
-          )}
         </>
       )}
 

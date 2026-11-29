@@ -1,4 +1,4 @@
-import type { LeadEstimateRecord, LeadPropertyRecord } from "@/server/services/leadRecord";
+import type { LeadPropertyRecord } from "@/server/services/leadRecord";
 
 /**
  * Awaited forwarding to the Boise Construction lead dashboard. Provider
@@ -17,7 +17,6 @@ import type { LeadEstimateRecord, LeadPropertyRecord } from "@/server/services/l
 const FINAL_NOTES_LIMIT = 1990;      // schema max 2000
 const PROJECT_SCOPE_LIMIT = 1990;    // schema max 2000
 const ESTIMATE_SUMMARY_LIMIT = 19_900; // schema max 20000
-const ESTIMATE_RANGE_LIMIT = 95;     // schema max 100
 
 function clamp(value: string, limit: number): string {
   if (value.length <= limit) return value;
@@ -47,30 +46,19 @@ interface ForwardPayload {
 
   source?: string;
 
-  /* ── Estimator output ────────────────────────────────────────────────────
-     The dashboard accepts `estimate` as a passthrough object specifically so
-     this side can add fields without them being silently stripped, and stores
-     the whole group as JSON on the lead's sourcePayload column. */
-
-  /** Complete structured record: selections, scope, assumptions, disclaimers. */
-  estimate?: LeadEstimateRecord;
   /**
    * County parcel record: zoning, lot size, assessed value, owner and
-   * occupancy. Passthrough on the dashboard side for the same reason as
-   * `estimate`, so fields added here are not silently stripped.
+   * occupancy. Passthrough on the dashboard side, so fields added here are
+   * not silently stripped.
    */
   property?: LeadPropertyRecord;
 
-  /* Structured intake fields the estimator can answer honestly. */
-  /** "yes" or "no". Only set for ADU, the one project that asks. */
-  additionAttached?: string;
-  /** New-construction size, e.g. "600 sq ft". Addition and ADU only. */
-  targetHomeSizeRange?: string;
-  /** Readable rendering of the same record. 20k limit, not 2k like finalNotes. */
+  /**
+   * The whole request as readable text. The field keeps the dashboard's name
+   * (20k limit, not 2k like finalNotes); it carries no price, because this
+   * site computes none (owner, 29 November 2026).
+   */
   estimateSummary?: string;
-  estimateLow?: number;
-  estimateHigh?: number;
-  estimateRange?: string;
 }
 
 export interface LeadDashboardForwardResult {
@@ -97,9 +85,6 @@ export async function forwardToLeadDashboard(
     projectScope: payload.projectScope ? clamp(payload.projectScope, PROJECT_SCOPE_LIMIT) : undefined,
     estimateSummary: payload.estimateSummary
       ? clamp(payload.estimateSummary, ESTIMATE_SUMMARY_LIMIT)
-      : undefined,
-    estimateRange: payload.estimateRange
-      ? clamp(payload.estimateRange, ESTIMATE_RANGE_LIMIT)
       : undefined,
   };
 

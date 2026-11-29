@@ -7,9 +7,9 @@ import {
 } from "@/shared/re10/extraction";
 import { MAX_TOTAL_UPLOAD_BYTES } from "@/shared/re10/uploads";
 import { mergeRe10Chunks, type Re10ChunkContribution, type DuplicateFlag, type QuantityConflict } from "@/shared/re10/mergeChunks";
-import { buildPageManifest, type PageChunk, type SourceFile } from "./documents/pageInventory";
-import { runChunkedExtraction, type ChunkOutcome } from "./documents/chunkedExtract";
-import type { CoverageLedger } from "./documents/coverage";
+import { buildPageManifest, type PageChunk, type SourceFile } from "../documents/pageInventory";
+import { runChunkedExtraction, type ChunkOutcome } from "../documents/chunkedExtract";
+import type { CoverageLedger } from "../documents/coverage";
 
 /**
  * Reading an RE-10 with Claude.

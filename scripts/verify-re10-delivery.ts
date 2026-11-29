@@ -13,7 +13,7 @@ import {
   buildRe10CustomerSubject,
   buildRe10AdminSubject,
   type Re10Contact,
-} from "../server/services/re10Email";
+} from "../server/services/retired/re10Email";
 import { estimateRe10, type RepairItemInput, type RepairKind } from "../shared/costs/re10Repairs";
 import { findForbiddenPhrase } from "../shared/costCatalog";
 import { RE10_EVENTS, RE10_FUNNEL_ORDER } from "../shared/re10/analyticsEvents";
