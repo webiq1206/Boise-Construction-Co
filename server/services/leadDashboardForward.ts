@@ -56,7 +56,7 @@ interface ForwardPayload {
   /**
    * The whole request as readable text. The field keeps the dashboard's name
    * (20k limit, not 2k like finalNotes); it carries no price, because this
-   * site computes none (owner, 29 November 2026).
+   * site computes none.
    */
   estimateSummary?: string;
 }

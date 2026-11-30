@@ -36,8 +36,8 @@ import { sanitizeAttribution } from "../lib/leadAttribution.ts";
  * fallback: the shared family inbox gets it only when P5 did not confirm that
  * its email went. A lead must never end with zero team emails.
  *
- * No price travels (owner, 29 November 2026: nothing may use this site's old
- * estimators). The planning range, team_internal_notes and the structured
+ * No price travels. Nothing may use this site's old estimators. The planning
+ * range, team_internal_notes and the structured
  * `estimate` this file used to pin are retired; the tests at the end pin that.
  *
  * Nothing here touches the network: every P5 answer is a fake fetch.
@@ -430,8 +430,8 @@ test("team notes are forced into the contract whatever a caller passes", () => {
 });
 
 /**
- * Local estimators retired (owner, 29 November 2026: "Absolutely nothing can
- * use the old original estimators"). This file used to pin team_internal_notes
+ * Local estimators are retired. Nothing the site serves may use the old
+ * original estimators. This file used to pin team_internal_notes
  * (the internal breakdown by trade) and the structured `estimate` P5 turned
  * into a QuickBooks estimate, both built from this site's own planning engine.
  * Neither exists any more. A visitor's price comes from the instant estimator

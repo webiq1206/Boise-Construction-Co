@@ -11,9 +11,9 @@ import type { AttributionTouch, LeadAttribution } from "@/lib/leadAttribution";
  * the lead dashboard link, the county parcel record, and how the visitor found
  * the site.
  *
- * No price travels from here. This site's own planning range was retired on
- * 29 November 2026 (owner: nothing may use the old estimators), so there is no
- * range line, no team_internal_notes and no `estimate` for QuickBooks. A
+ * No price travels from here. This site's own planning range is retired, so
+ * there is no range line, no team_internal_notes and no `estimate` for
+ * QuickBooks. A
  * visitor's price comes from the instant estimator on p5homeco.com, which
  * creates its own lead, team email and QuickBooks estimate.
  *

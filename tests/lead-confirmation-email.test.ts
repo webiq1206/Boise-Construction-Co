@@ -164,7 +164,7 @@ test("consultation emails carry no price, and the button follows the request", (
   assertNoEstimateWording(buildCustomerEmailText(lead()), "request confirmation text");
   assertNoEstimateWording(buildCustomerEmailText(lead({ requestKind: "callback" })), "callback confirmation text");
 
-  // This site's own planning range is retired (owner, 29 November 2026): a
+  // This site's own planning range is retired: a
   // request email takes no estimate, even from a caller that still hands one
   // over, and shows no dollar figure.
   const stale = { project: "custom-home", finish: "mid-range", sqft: 2000, priceLow: 400000, priceHigh: 500000 };

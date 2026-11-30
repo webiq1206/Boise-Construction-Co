@@ -1,5 +1,5 @@
 /**
- * RETIRED (owner, 29 November 2026: nothing may use the old estimators).
+ * RETIRED. Nothing may use the old estimators.
  * The lead record built from this site's own planning range. Nothing the site
  * serves imports this file; it stays for the engine's own verification scripts.
  */

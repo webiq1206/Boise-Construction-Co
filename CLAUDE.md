@@ -30,7 +30,7 @@ pricing call to action on this site.
 * Lead generation stays: the `/estimate` quote request form (the path to a
   person), `/estimate/scope` (the shared document estimator), the consultation
   forms, the chat assistant and uploads. None of them computes a price here:
-  this site's own estimators were retired on 29 November 2026 (see "Local
+  this site's own estimators are retired (see "Local
   estimators retired").
 * **The homepage planning range explorer is retired** (owner, 21 November
   2026: one source of prices). `components/PlanningRangeExplorer.tsx` ran this
@@ -65,9 +65,9 @@ Wording (this is advertising, accuracy matters):
   and stated-minutes rules, and still enforces every reply-time, bonded, one
   contract or invoice and financing rule.
 
-## Local estimators retired (owner, 29 November 2026)
+## Local estimators retired
 
-Owner: "Absolutely nothing can use the old original estimators." The only
+Nothing the site serves may use the old original estimators. The only
 prices this site can produce come from the instant estimator framed at
 `/instant-estimate` (it runs on p5homeco.com) and the shared document estimator
 in `lib/p5`, both priced from the released P5 cost book. Published copy quotes
@@ -157,7 +157,7 @@ preliminary customer range for stated inputs.
   GBP price say "Priced after a lot walkthrough". This site's line-item engine
   figures ($385,000 to $520,000, $465,000 to $630,000, "from $330,000", the
   "$55 to $60" shop shell) are retired from copy and have no allowlist; the
-  engine no longer prices anything the site serves (29 November 2026), and
+  engine no longer prices anything the site serves, and
   `scripts/verify-new-construction.ts` and `tests/social-and-shop-price.test.ts`
   hold its numbers steady and keep them out of copy.
 * City permit fees and valuation brackets are third-party figures, the only
@@ -179,7 +179,7 @@ site's team email is the FALLBACK.
   `{ forwarded, alert }`. `alert` is `sent`, `failed`, `none` or `unknown`
   (anything that is not exactly one of the first three, an HTTP error, a thrown
   fetch, a timeout). It never throws. It sends no `team_internal_notes` and no
-  `estimate`: this site prices nothing of its own (29 November 2026).
+  `estimate`: this site prices nothing of its own.
 * `server/services/siteTeamEmail.ts` decides. `isSharedFamilyInbox()` is the
   one test for the shared mailbox (`hello@` at p5homeco.com, boisecabinet.co,
   boiseconstruction.co, boiseremodeling.co, boisehandyman.co, boiseadu.co, any
@@ -202,7 +202,7 @@ site's team email is the FALLBACK.
   number; `fitTeamNotes()` leaves out any line naming one, and P5 withholds
   such lines too. At most 40 lines of 300 characters. No planning range, no
   `team_internal_notes` and no `estimate` are built: those came from this
-  site's own engine, retired on 29 November 2026. Do not repeat fields the
+  site's own engine, which is retired. Do not repeat fields the
   bridge already sends.
 * Other team emails do not go through this bridge and are unchanged: the estimator recovery and callback notices
   (`estimatorSessions.ts`). The shared document estimator in `lib/p5` also

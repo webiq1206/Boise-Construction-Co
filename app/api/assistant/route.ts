@@ -7,7 +7,7 @@ import {assistantReplyWithoutPrice} from "@/lib/p5/legacyContinuation";
  *
  * Architecture rules this route enforces:
  *  - No price. The assistant has no pricing tool: this site's own estimators
- *    are retired (owner, 29 November 2026). The system prompt forbids stating
+ *    are retired. The system prompt forbids stating
  *    a figure and assistantReplyWithoutPrice() removes one that slips through.
  *    See server/services/assistant/tools.ts.
  *  - Session-only. Nothing is persisted here; the transcript lives in the

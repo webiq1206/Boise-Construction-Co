@@ -1,4 +1,4 @@
-/** RETIRED (owner, 29 November 2026). Nothing the site serves imports this file: the RE-10 routes answer 410. */
+/** RETIRED. Nothing the site serves imports this file: the RE-10 routes answer 410. */
 import { escapeHtml, wrapEmailHtml, EMAIL_BRAND } from "@/server/services/emailLayout";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 import { BRAND_ACCENT, contactLine, embeddedSchedule, estimatePostscript, paperScheduleCard } from "@/server/services/scheduleEmail";

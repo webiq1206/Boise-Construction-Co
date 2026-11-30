@@ -13,8 +13,8 @@ import {
 
 /*
  * The emails a request form produces. A request carries no price: this site's
- * own planning range was retired on 29 November 2026 (owner: nothing may use
- * the old estimators), so nothing here reads a pricing engine. Prices come from
+ * own planning range is retired, so nothing here reads a pricing engine.
+ * Nothing may use the old estimators. Prices come from
  * the instant estimator on p5homeco.com and the shared document estimator.
  */
 

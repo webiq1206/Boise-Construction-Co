@@ -4,7 +4,7 @@
  * Admin pricing notice.
  *
  * This page edited the unit costs of this site's own planning engine. That
- * engine is retired (owner, 29 November 2026): every price comes from the P5
+ * engine is retired. Every price comes from the P5
  * cost book, which is published and worked on p5homeco.com.
  */
 

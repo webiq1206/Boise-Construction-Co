@@ -1,6 +1,6 @@
 /**
- * The answer every retired local calculator gives (owner, 29 November 2026:
- * nothing may use this site's old estimators). No price, no saved estimate and
+ * The answer every retired local calculator gives. Nothing may use this
+ * site's old estimators. No price, no saved estimate and
  * no lead comes from one of these routes. A price range comes from the instant
  * estimate; a request to a person goes through /estimate.
  */

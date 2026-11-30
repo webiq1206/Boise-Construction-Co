@@ -315,7 +315,7 @@ export function buildP5IntakePayload(input: ConsultationBridgeInput): Record<str
   body.team_alert = P5_TEAM_ALERT_MODE;
   const teamNotes = sanitizeTeamNotes(input.teamNotes);
   if (teamNotes.length) body.team_notes = teamNotes;
-  // This site prices nothing of its own (owner, 29 November 2026), so a request
+  // This site prices nothing of its own, so a request
   // never carries team_internal_notes or an estimate.
   return body;
 }

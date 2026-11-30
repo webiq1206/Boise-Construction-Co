@@ -6,7 +6,7 @@ import {
 
 /*
  * What a request form sends to the lead dashboard. A request carries no price:
- * this site's own planning range was retired on 29 November 2026.
+ * this site's own planning range is retired.
  */
 
 /**

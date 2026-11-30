@@ -40,7 +40,7 @@ function deliveryRevisionKey(data: z.infer<typeof bodySchema>): string {
   // This deliberately excludes contact fields and message text: only the
   // project type and the shape of the visitor's note. `estimate: null` stays
   // in the shape so a request hashes as it did before this site's own
-  // planning range was retired (29 November 2026).
+  // planning range was retired.
   const message = data.message?.trim() ?? "";
   const shape = {
     projectType: data.projectType,
@@ -99,8 +99,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Please wait before submitting" }, { status: 429 });
     }
 
-    // A request carries no price. This site's own planning range is retired
-    // (owner, 29 November 2026): prices come from the instant estimator.
+    // A request carries no price. This site's own planning range is retired.
+    // Prices come from the instant estimator.
     const revisionKey = deliveryRevisionKey(data);
     const profile = data.propertyProfile as Record<string, unknown> | null | undefined;
 

@@ -67,8 +67,8 @@ import { AppFrame } from "@/components/estimate/wizard";
  * uploaded on its own (/api/consultation/files) and its link is sent to the
  * team as details on the same request. The lead never waits on an upload.
  *
- * No price rides along: this site's own planning range is retired (owner,
- * 29 November 2026), so a request never carries one. Kept exactly as before:
+ * No price rides along: this site's own planning range is retired, so a
+ * request never carries one. Kept exactly as before:
  * the endpoint and field names, the honeypot and dwell
  * time, the session draft, the lead prefill, form_start / form_error, the
  * claimed generate_lead conversion (GA4, Meta, attribution) and the delegated

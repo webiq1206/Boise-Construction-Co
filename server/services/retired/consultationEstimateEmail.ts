@@ -1,5 +1,5 @@
 /**
- * RETIRED (owner, 29 November 2026: nothing may use the old estimators).
+ * RETIRED. Nothing may use the old estimators.
  * The emails that carried this site's own planning range. Nothing the site
  * serves imports this file; the live emails are in server/services/consultationEmail.ts.
  * It stays for the engine's own verification scripts.

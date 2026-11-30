@@ -3,8 +3,8 @@ import { estimatorContinuation } from "@/lib/p5/legacyContinuation";
  * Tool layer for the site assistant.
  *
  * The assistant prices nothing. This site's own planning range and repair
- * pricing were retired (owner, 29 November 2026: nothing may use the old
- * estimators), so no pricing engine is imported here. The three older tool
+ * pricing are retired. Nothing may use the old
+ * estimators, so no pricing engine is imported here. The three older tool
  * names stay because the model may still call them and the shared entry-point
  * test pins them: each answers with the continuation, never a price, a saved
  * estimate or a lead. A price range comes from the instant estimate at
