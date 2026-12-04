@@ -220,13 +220,14 @@ function readingLinks(
   const guide = serviceSlug ? SERVICE_GUIDE[serviceSlug] : undefined;
   /* Points at the canonical guide slug, not the legacy one, so no landing page
      spends an internal link on a redirect hop (scripts/internal-links audits it). */
+  const primary = serviceSlug ? servicePrimaryAction(serviceSlug) : null;
   const fixed = [
     guide ?? { href: guidePath(MASTER_GUIDE_SLUG), label: 'Treasure Valley building guide' },
     { href: '/services', label: 'Compare how we build' },
     { href: '/resources', label: 'Free home building planning worksheets' },
     // The instant estimator, on this service's project where it prices one. A service it does
     // not price keeps the quote request this link has always opened (shared/instantEstimate.ts).
-    { href: serviceSlug ? servicePrimaryAction(serviceSlug).href : INSTANT_ESTIMATE_PATH, label: 'Estimate your build cost' },
+    primary && !primary.instant ? { href: primary.href, label: primary.label } : { href: primary?.href ?? INSTANT_ESTIMATE_PATH, label: 'Estimate your build cost' },
   ];
   // Beside cards of places and services, the list holds guides and articles only.
   const related = (manifestPath ? getManifestLinks(manifestPath) : [])
