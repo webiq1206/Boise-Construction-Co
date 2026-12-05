@@ -33,10 +33,10 @@ export const BUDGET_WORKSHEET_BLOCKS: PdfBlock[] = [
     type: 'table',
     headers: ['Finish level', 'Preliminary range', 'Per sq ft of living space', 'Your target'],
     rows: [
-      ['Essential', '$758,597 to $944,520', '$317 to $394', '___________'],
-      ['Signature', '$993,557 to $1,237,040', '$414 to $516', '___________'],
-      ['Premium', '$1,321,797 to $1,645,700', '$551 to $686', '___________'],
-      ['Luxury', '$1,503,517 to $1,871,930', '$627 to $780', '___________'],
+      ['Essential', 'the instant estimate', 'the instant estimate', '___________'],
+      ['Signature', 'the instant estimate', 'the instant estimate', '___________'],
+      ['Premium', 'the instant estimate', 'the instant estimate', '___________'],
+      ['Luxury', 'the instant estimate', 'the instant estimate', '___________'],
     ],
   },
   {
