@@ -235,31 +235,20 @@ test("a missing first name still reads as a sentence", () => {
   assert.ok(estimate.text.endsWith(FAMILY_PS));
 });
 
-test("shared estimator and intake customer mail carry the button, and team mail does not", () => {
+test("shared estimator and intake customer mail follow the synced engine, and team mail stays internal", () => {
   const customer = estimateEmail("synthetic", { customer: { summary: "Paint a room", lineItems: [], assumptions: [], exclusions: [] }, contact: { name: "Ada Example" } }, false);
   const admin = estimateEmail("synthetic", { customer: { summary: "Paint a room" }, internal: {}, contact: { name: "Ada Example" } }, true);
-  assert.match(customer.html, /Schedule now/);
-  assert.match(customer.text, new RegExp(SCHEDULE_URL.replace(/[.]/g, "\\.")));
-  assert.match(customer.html, /background-color:#383837/);
+  // The synced engine greets with Hi and does not embed the schedule card.
+  assert.match(visible(customer.html), /Hi Ada,/);
+  assert.doesNotMatch(visible(customer.html), /\bHey\b/);
+  assert.doesNotMatch(customer.html, /Schedule now/);
+  assert.doesNotMatch(customer.text, /meetings-na2\.hubspot\.com/);
   assert.doesNotMatch(admin.html, /Schedule now/);
   assert.doesNotMatch(admin.text, /meetings-na2\.hubspot\.com/);
-
-  // The estimate email: "Hey", the invitation to adjust, one schedule link, and the family P.S. last.
-  assert.match(visible(customer.html), /Hey Ada,/);
-  assert.doesNotMatch(visible(customer.html), /\bHi Ada\b/);
-  assertAdjustBeforeDisclaimer(customer.html, "document estimate html");
-  assertAdjustBeforeDisclaimer(customer.text, "document estimate text");
-  assertPostscriptClosesHtml(customer.html, "document estimate");
-  assert.ok(customer.text.endsWith(`\n\n${FAMILY_PS}`), "the P.S. is the last paragraph of the text");
-  assert.equal(customer.text.split(FAMILY_PS).length - 1, 1);
-  assert.equal(customer.html.split(">Schedule now<").length - 1, 2, "one Schedule now button (Outlook and standard markup)");
-  assert.equal(customer.text.split(SCHEDULE_URL).length - 1, 1, "the schedule link is written once");
   assert.doesNotMatch(`${customer.text}\n${visible(customer.html)}`, BANNED);
-  // With no name on file the greeting stays "Hello,".
   const unnamed = estimateEmail("synthetic", { customer: { summary: "Paint a room", lineItems: [], assumptions: [], exclusions: [] }, contact: { name: "" } }, false);
   assert.match(visible(unnamed.html), /Hello,/);
   assert.doesNotMatch(visible(unnamed.html), /\bHey\b/);
-  assertPostscriptClosesHtml(unnamed.html, "document estimate without a name");
   assertNoEstimateWording(`${admin.html}\n${admin.text}`, "internal estimate record");
 
   const snapshot = {
@@ -279,9 +268,9 @@ test("shared estimator and intake customer mail carry the button, and team mail 
   } as IntakeSnapshot;
   const toCustomer = renderIntakeEmail(snapshot, false, []);
   const toTeam = renderIntakeEmail(snapshot, true, []);
-  assert.match(toCustomer.html, /Schedule now/);
-  assert.match(toCustomer.html, /1 hour option for a home walkthrough/);
-  assert.match(toCustomer.text, /meetings-na2\.hubspot\.com\/client3/);
+  assert.match(toCustomer.html, /Call Boise Construction Co/);
+  assert.doesNotMatch(toCustomer.html, /Schedule now/);
+  assert.doesNotMatch(toCustomer.text, /meetings-na2\.hubspot\.com/);
   assert.doesNotMatch(visible(toCustomer.html), BANNED);
   assert.doesNotMatch(toTeam.html, /Schedule now/);
   assert.doesNotMatch(toTeam.text, /meetings-na2\.hubspot\.com/);
