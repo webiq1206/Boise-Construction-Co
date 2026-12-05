@@ -194,6 +194,19 @@ const nextConfig = {
 
     return redirects;
   },
+
+  async headers() {
+    return [
+      {
+        source: "/admin/takeoff",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/admin/takeoff/",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
 }
 
 module.exports = nextConfig
