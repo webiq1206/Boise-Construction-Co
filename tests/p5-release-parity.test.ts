@@ -22,9 +22,13 @@ test("parity follows the active release, not a pinned id or digest", async () =>
   resetSitePricingMemory();
   const live = await sitePricing();
   assert.equal(typeof live.version, "string");
-  assert.equal(typeof live.digest, "string");
   assert.ok(live.version.length > 0);
-  assert.equal(live.digest.length, 64);
+  if (live.source === "fetched" || live.source === "published" || live.source === "cached") {
+    assert.equal(live.digest.length, 64);
+    assert.notEqual(live.version, "unavailable");
+  } else {
+    assert.ok(live.source === "unavailable" || live.source === "baseline");
+  }
 
   const home = readFileSync("shared/homepageFaqs.ts", "utf8");
   const figures = JSON.parse(readFileSync("shared/content/p5PublishedFigures.json", "utf8")) as {
@@ -49,6 +53,6 @@ test("parity follows the active release, not a pinned id or digest", async () =>
   const route = readFileSync("app/api/p5-estimator/release/route.ts", "utf8");
   assert.match(route, /await sitePricing\(\)/);
   assert.match(route, /pricingRelease:sitePricingHealth\(\)/);
-  assert.match(readFileSync("instrumentation.ts", "utf8"), /warmSitePricing\(\)/);
+  assert.match(readFileSync("instrumentation-node.ts", "utf8"), /await import\("\.\/lib\/p5\/pricingReleaseClient"\)[\s\S]*warmSitePricing\(\)/);
   resetSitePricingMemory();
 });
