@@ -143,8 +143,10 @@ function pendingConversions(ctx: LeadContext, dedupeKey?: string): PendingConver
  * A `conv_` inquiry id, and any other key, sends the form label only.
  * Returns true when at least one conversion was sent.
  */
-export function trackGoogleAdsLeadConversion(ctx: LeadContext = {}, dedupeKey?: string): boolean {
+export function trackGoogleAdsLeadConversion(ctx: LeadContext = {}, dedupeKey?: string, acceptance?: { accepted?: boolean }): boolean {
   if (typeof window === 'undefined') return false;
+  // The shared estimator passes whether the request was accepted. Only an accepted one counts as a lead.
+  if (acceptance) ctx = { ...ctx, acceptedLead: acceptance.accepted === true };
   const pending = pendingConversions(ctx, dedupeKey);
   if (!pending.length) return false;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
