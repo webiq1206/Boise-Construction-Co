@@ -248,6 +248,10 @@ test('a request P5 refuses is an error, a [QA] request is posted once with its m
   assert.doesNotMatch(JSON.stringify(body),/synthetic-suppressed/);
  }
  await withSite({},noNetwork,async()=>assert.rejects((await runtimeIntakeTransports()).crm.send(frozen),/crm-disabled/));
+ await withSite({P5_CRM_DELIVERY:' ON '},noNetwork,async()=>{
+  const {crm}=await runtimeIntakeTransports();
+  assert.equal(await crm.readiness(request('addition')),null);
+ });
 });
 
 // ---------------------------------------------------------------------------
