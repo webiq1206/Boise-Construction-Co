@@ -59,6 +59,8 @@ jobs:
           node --import tsx scripts/test-p5-upload-adversarial.mts
           node --import tsx scripts/test-p5-document-adversarial.mts
       - name: Pricing identity, recovery and captured delivery
+        env:
+          P5_COMPILED_BOOK: test
         run: |
           node --import tsx scripts/test-p5-pricing-identity.mts
           node --import tsx scripts/test-p5-pricing-recovery.mts

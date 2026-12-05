@@ -39,6 +39,8 @@ jobs:
           set -o pipefail
           node --import tsx --test --test-concurrency=1 tests/p5-*.test.ts 2>&1 | tee document-adapter-verification/estimator-tests.log
       - name: Saved pricing timeout recovery
+        env:
+          P5_COMPILED_BOOK: test
         run: node --import tsx scripts/test-p5-pricing-recovery.mts
       - name: TypeScript verification
         run: npx tsc --noEmit

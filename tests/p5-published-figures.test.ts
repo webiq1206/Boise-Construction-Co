@@ -244,44 +244,46 @@ test('copy that carries an estimator figure says it is a preliminary instant est
   }
 });
 
-test('the pages that open the instant estimate quote its own range for a stated home, with what it includes', async () => {
+test('the pages that open the instant estimate name the inputs and do not print a frozen dollar range', async () => {
   const { SERVICE_SEO_CONTENT, HOMEPAGE_FAQS_FOR_SCHEMA } = await import('../shared/seoContent.ts');
-  const essential = tier('home-2400', 'builder');
-  const signature = tier('home-2400', 'mid');
-  for (const slug of ['custom-home-builder', 'build-on-your-lot', 'design-build']) {
+  const frozen = [tier('home-2400', 'builder'), tier('home-2400', 'mid'), tier('home-2000', 'builder'), range(figures.cases['home-2400'].spans.essentialToSignature), range(figures.designAndEngineering['home-2400'].essentialToSignature), tier('adu-detached', 'builder')];
+  for (const slug of ['custom-home-builder', 'build-on-your-lot', 'design-build', 'semi-custom-homes', 'energy-efficient-homes', 'home-plans-design']) {
     const page = SERVICE_SEO_CONTENT[slug];
     const text = [...page.faqs.map((f: { answer: string }) => f.answer), ...(page.costGuidance?.paragraphs ?? [])].join(' ');
-    assert.ok(text.includes(essential) && text.includes(signature), `${slug} quotes the 2,400 sq ft range`);
-    assert.match(text, /2,400 square foot home with an attached 2-car garage/, `${slug} states the inputs`);
-    assert.match(text, /design, engineered plans and permit fees included/, `${slug} says what the range includes`);
-    assert.match(text, /land excluded/, `${slug} says the land is not included`);
+    assert.match(text, /\/instant-estimate/, `${slug} links to the instant estimate`);
+    assert.match(text, /preliminary/, `${slug} stays preliminary`);
+    for (const figure of frozen) assert.equal(text.includes(figure), false, `${slug} still prints ${figure}`);
   }
-  const semi = SERVICE_SEO_CONTENT['semi-custom-homes'];
-  assert.ok(semi.faqs.some((f: { answer: string }) => f.answer.includes(tier('home-2000', 'builder'))), 'semi-custom quotes the 2,000 sq ft home');
-  const energy = SERVICE_SEO_CONTENT['energy-efficient-homes'];
-  assert.ok((energy.costGuidance?.paragraphs ?? []).join(' ').includes(range(figures.cases['home-2400'].spans.essentialToSignature)));
-  const design = SERVICE_SEO_CONTENT['home-plans-design'];
-  assert.ok(design.faqs.some((f: { answer: string }) => f.answer.includes(range(figures.designAndEngineering['home-2400'].essentialToSignature))), 'design quotes the cost book difference');
-  // The FAQ answers are the FAQPage structured data, so the schema carries the same figures.
-  assert.ok(HOMEPAGE_FAQS_FOR_SCHEMA.some((f: { answer: string }) => f.answer.includes(signature)));
-
+  assert.match(SERVICE_SEO_CONTENT['custom-home-builder'].faqs.map((f: { answer: string }) => f.answer).join(' '), /2,400 square foot home with an attached 2-car garage/);
+  assert.match(SERVICE_SEO_CONTENT['custom-home-builder'].faqs.map((f: { answer: string }) => f.answer).join(' '), /design, engineered plans and permit fees included/);
+  assert.match(SERVICE_SEO_CONTENT['custom-home-builder'].faqs.map((f: { answer: string }) => f.answer).join(' '), /land excluded/);
+  const schema = HOMEPAGE_FAQS_FOR_SCHEMA.map((f: { answer: string }) => f.answer).join(' ');
+  for (const figure of frozen) assert.equal(schema.includes(figure), false, `schema still prints ${figure}`);
   const { HOMEPAGE_FAQS } = await import('../shared/homepageFaqs.ts');
-  assert.ok(HOMEPAGE_FAQS.some((f: { a: string }) => f.a.includes(essential) && f.a.includes(signature)), 'homepage FAQ');
-
+  const home = HOMEPAGE_FAQS.map((f: { a: string }) => f.a).join(' ');
+  assert.match(home, /\/instant-estimate/);
+  for (const figure of frozen) assert.equal(home.includes(figure), false);
   const { aduCostBoise } = await import('../shared/content/wave2/adu-cost-boise.ts');
-  assert.ok(`${aduCostBoise.quickAnswer} ${aduCostBoise.content}`.includes(tier('adu-detached', 'builder')), 'the ADU cost post quotes the detached ADU');
+  const adu = `${aduCostBoise.quickAnswer} ${aduCostBoise.content}`;
+  assert.match(adu, /instant estimate/);
+  assert.equal(adu.includes(tier('adu-detached', 'builder')), false);
 });
 
-test('the cost guide table and the worksheet show the JSON figures', () => {
+test('the cost guide table and the worksheet point at the instant estimate instead of a frozen figure', () => {
   const guide = readFileSync('shared/content/pillars/boise-home-building-cost-guide.ts', 'utf8');
-  for (const [label, id] of [['New home, 1,600 sq ft', 'home-1600'], ['New home, 2,000 sq ft', 'home-2000'], ['New home, 2,400 sq ft', 'home-2400'], ['New home, 3,000 sq ft', 'home-3000']] as const) {
-    assert.ok(guide.includes(`<tr><td>${label}</td><td>${tier(id, 'builder')} at Essential finish, ${tier(id, 'mid')} at Signature finish</td></tr>`), label);
+  for (const label of ['New home, 1,600 sq ft', 'New home, 2,000 sq ft', 'New home, 2,400 sq ft', 'New home, 3,000 sq ft']) {
+    assert.match(guide, new RegExp(`<tr><td>${label}</td><td>the instant estimate`), label);
+    for (const id of ['home-1600', 'home-2000', 'home-2400', 'home-3000'] as const) {
+      assert.equal(guide.includes(tier(id, 'builder')), false, label);
+      assert.equal(guide.includes(tier(id, 'mid')), false, label);
+    }
   }
   const pdf = readFileSync('shared/resourcePdfContent.ts', 'utf8');
-  const c = figures.cases['home-2400'];
-  for (const [name, t] of [['Essential', 'builder'], ['Signature', 'mid'], ['Premium', 'high'], ['Luxury', 'luxury']] as const) {
-    assert.ok(pdf.includes(`['${name}', '${range(c.tiers[t])}', '${range(c.tiers[t].perSqFt!)}', '___________']`), `worksheet row ${name}`);
+  for (const name of ['Essential', 'Signature', 'Premium', 'Luxury']) {
+    assert.ok(pdf.includes(`['${name}', 'the instant estimate', 'the instant estimate', '___________']`), `worksheet row ${name}`);
   }
+  const c = figures.cases['home-2400'];
+  for (const t of ['builder', 'mid', 'high', 'luxury'] as const) assert.equal(pdf.includes(range(c.tiers[t])), false);
 });
 
 test('shop home copy quotes the estimator\'s house and shop separately and never adds them', async () => {
@@ -313,16 +315,17 @@ test('shop home copy quotes the estimator\'s house and shop separately and never
   const page = SERVICE_SEO_CONTENT['shop-homes-barndominiums'];
   const perTier = [house.tiers.builder, house.tiers.mid, shop.tiers.builder, shop.tiers.mid].map(range);
   for (const [where, text] of [['FAQ', page.faqs[0].answer], ['cost guidance', (page.costGuidance?.paragraphs ?? []).join(' ')]] as const) {
-    for (const r of perTier) assert.ok(text.includes(r), `the shop home ${where} quotes ${r}`);
+    for (const r of perTier) assert.equal(text.includes(r), false, `the shop home ${where} still prints ${r}`);
+    assert.match(text, /\/instant-estimate|instant estimate/, where);
     assert.match(text, /1,600 square foot new home with no garage/, where);
     assert.match(text, /1,200 square foot detached garage or shop/, where);
     assert.match(text, /engineering[^.]*not yet determined/, `${where} says the shop's engineering is not yet determined`);
     assert.match(text, /line-item budget after a lot walkthrough/, where);
-    assert.match(text, /November 2026/, where);
   }
   for (const [city, c] of Object.entries(CITY_SERVICE_COPY['shop-homes-barndominiums'])) {
     const answer = c.faqs[0].answer;
-    assert.ok(answer.includes(range(house.spans.essentialToSignature)) && answer.includes(range(shop.spans.essentialToSignature)), city);
+    assert.equal(answer.includes(range(house.spans.essentialToSignature)), false, city);
+    assert.equal(answer.includes(range(shop.spans.essentialToSignature)), false, city);
     assert.match(answer, /1,600 square foot new home with no garage/, city);
     assert.match(answer, /1,200 square foot detached garage or shop/, city);
     assert.match(answer, /engineering not yet determined/, city);
