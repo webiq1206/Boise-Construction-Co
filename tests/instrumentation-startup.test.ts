@@ -9,6 +9,9 @@ import ts from "typescript";
 const instrumentationPath = fileURLToPath(
   new URL("../instrumentation.ts", import.meta.url),
 );
+const instrumentationNodePath = fileURLToPath(
+  new URL("../instrumentation-node.ts", import.meta.url),
+);
 const workerStateKey = "__startupInstrumentationWorkerBoots";
 const workerFixture = `
 const state = globalThis;
@@ -60,6 +63,10 @@ async function executeRegistration(options: RegistrationOptions) {
 
   await mkdir(workerRoot, { recursive: true });
   await writeFile(instrumentationFixture, source);
+  await writeFile(
+    join(fixtureRoot, "instrumentation-node.ts"),
+    await readFile(instrumentationNodePath, "utf8"),
+  );
   await writeFile(workerFixturePath, workerFixture);
   await writeFile(
     join(workerRoot, "pricingReleaseClient.ts"),
@@ -154,10 +161,11 @@ test("startup source allowlist excludes customer maintenance imports and SQL", a
     ts.forEachChild(node, collectImports);
   };
   collectImports(syntax);
-  assert.deepEqual(moduleSpecifiers, [
-    "dynamic:./lib/p5/pricingReleaseClient",
-    "dynamic:./lib/p5/backgroundJobs",
-  ]);
+  assert.deepEqual(moduleSpecifiers, ["dynamic:./instrumentation-node"]);
+  const nodeSource = await readFile(instrumentationNodePath, "utf8");
+  assert.match(nodeSource, /await import\("\.\/lib\/p5\/pricingReleaseClient"\)/);
+  assert.match(nodeSource, /warmSitePricing\(\)/);
+  assert.match(nodeSource, /import\("\.\/lib\/p5\/backgroundJobs"\)/);
   for (const forbidden of [
     /DATABASE_URL/,
     /@neondatabase\/serverless/,
