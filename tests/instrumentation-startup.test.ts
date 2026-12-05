@@ -61,6 +61,10 @@ async function executeRegistration(options: RegistrationOptions) {
   await mkdir(workerRoot, { recursive: true });
   await writeFile(instrumentationFixture, source);
   await writeFile(workerFixturePath, workerFixture);
+  await writeFile(
+    join(workerRoot, "pricingReleaseClient.ts"),
+    "export async function warmSitePricing() { return { active: null }; }\n",
+  );
   (globalThis as Record<string, unknown>)[workerStateKey] = undefined;
   process.env.NEXT_RUNTIME = options.runtime;
   process.env.NODE_ENV = options.environment;
@@ -151,6 +155,7 @@ test("startup source allowlist excludes customer maintenance imports and SQL", a
   };
   collectImports(syntax);
   assert.deepEqual(moduleSpecifiers, [
+    "dynamic:./lib/p5/pricingReleaseClient",
     "dynamic:./lib/p5/backgroundJobs",
   ]);
   for (const forbidden of [

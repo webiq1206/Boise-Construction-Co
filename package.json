@@ -31,7 +31,7 @@
     "verify:no-em-dash": "node --import tsx scripts/verify-no-em-dash.ts",
     "verify:policy-copy": "node --import tsx --test tests/release2-policy.test.ts",
     "verify:response-language": "node --import tsx scripts/verify-response-language.ts",
-    "verify:published-prices": "node --import tsx --test tests/p5-published-figures.test.ts",
+    "verify:published-prices": "node --import tsx --test tests/p5-published-figures.test.ts tests/p5-no-hardcoded-prices.test.ts tests/p5-release-parity.test.ts",
     "pricing:p5-figures": "node --experimental-strip-types scripts/pricing/p5-published-figures.mts",
     "verify:local-estimators-retired": "node --import tsx --test tests/local-estimators-retired.test.ts",
     "verify:instant-estimate": "node --import tsx --test tests/instant-estimate.test.ts tests/home-instant-estimate-block.test.ts",

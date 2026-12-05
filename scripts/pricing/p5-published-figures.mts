@@ -49,6 +49,17 @@ const BRAND = "construction";
 
 const load = (rel: string) => import(pathToFileURL(path.join(p5Dir, rel)).href);
 const price = await load("app/lib/estimator/price.ts");
+const releaseClient = await load("lib/p5/pricingReleaseClient.ts");
+const releaseScope = await load("lib/p5/pricingReleaseScope.ts");
+if (!process.env.P5_PRICING_RELEASE_TOKEN?.trim()) {
+  console.error("Refusing to publish figures from the compiled cost book. Set P5_PRICING_RELEASE_TOKEN so the figures come from the live release.");
+  process.exit(1);
+}
+const release = await releaseClient.sitePricing();
+if (release.source !== "fetched" && release.source !== "published") {
+  console.error(`Refusing to publish figures from the ${release.source} book (${release.version}). Call for pricing until the live release loads.`);
+  process.exit(1);
+}
 const flows = await load("app/lib/estimator/flows.ts");
 const scopeTypes = await load("app/lib/scopes/types.ts");
 
@@ -81,6 +92,9 @@ function checkInputs(project: string, answers: Answers) {
 type View = Range & { rangeNotes: string[]; excluded: string[]; undetermined: string[] };
 
 function run(project: string, tier: Tier, answers: Answers): View {
+  return releaseScope.runWithPricing(release, () => runInside(project, tier, answers));
+}
+function runInside(project: string, tier: Tier, answers: Answers): View {
   checkInputs(project, answers);
   const estimate = price.priceEstimate(
     { brand: BRAND, project, tier, answers, address: ADDRESS, property: null },
