@@ -146,7 +146,10 @@ test('the root layout installs the Clarity mask before the Clarity tag', () => {
   assert.ok(maskAt > 0);
   assert.ok(clarityAt > maskAt);
   assert.match(layout, /strategy="beforeInteractive"/);
-  assert.equal(readFileSync(new URL('../components/P5Estimator.tsx', import.meta.url), 'utf8').includes('data-clarity-mask'), false);
+  // The shared estimator carries its own masks since the full sync of 5 December 2026: the whole form and the composer.
+  const estimator = readFileSync(new URL('../components/P5Estimator.tsx', import.meta.url), 'utf8');
+  assert.match(estimator, /<form\b[^>]*\bdata-clarity-mask="true"/);
+  assert.match(estimator, /className=\{styles\.composer\} data-clarity-mask="true"/);
 });
 
 test('the consultation success screen and assistant transcript are masked', () => {
