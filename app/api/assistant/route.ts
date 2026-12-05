@@ -39,7 +39,7 @@ const MAX_MESSAGE_CHARS = 2_000;
 
 const FALLBACK_REPLY = `I'm having trouble connecting right now. You can continue your project with the estimator at /estimate, or call us at ${SITE_CONFIG.phone} - happy to help either way.`;
 
-const HANDOFF_REPLY = `We've covered a lot of ground - at this point the most useful next step is a real conversation with the team. Call ${SITE_CONFIG.phone} or book a free consultation at /consultation and they'll pick up right where we left off.`;
+const HANDOFF_REPLY = `We've covered a lot of ground - at this point the most useful next step is a real conversation with the team. Call ${SITE_CONFIG.phone} or book a free consultation at /estimate and they'll pick up right where we left off.`;
 
 /* Em/en dash (U+2014/U+2013), built from char codes because verify:no-em-dash
    bans both the literal and its escape forms from source. */
@@ -92,7 +92,7 @@ BUSINESS FACTS
 ${SERVICES_SUMMARY}
 Phone: ${SITE_CONFIG.phone}. Email: ${SITE_CONFIG.email}.
 Location: ${SITE_CONFIG.address.cityState}. Service area: ${SITE_CONFIG.address.serviceArea}.
-Use get_business_info for other company information. A free consultation is available at /consultation. Never expose internal costs or financial policy. Never promise a firm contract or guaranteed processing time.`;
+Use get_business_info for other company information. A free consultation is available at /estimate. Never expose internal costs or financial policy. Never promise a firm contract or guaranteed processing time.`;
 
 /* ────────────────────────────────────────────────────────────── handler */
 

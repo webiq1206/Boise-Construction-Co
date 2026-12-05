@@ -6,7 +6,6 @@ import {ESTIMATOR_BRAND} from './brand.ts';
 import {intakeSite} from './intakePolicy.ts';
 import {intakeDeliveryWorker,type IntakeTransport} from './intakeDelivery.ts';
 import {INTAKE_RUNTIME_PROOF} from './intakeDeliveryPolicy.ts';
-import {suppressSyntheticEstimateNotifications} from './estimatorNotifications.ts';
 import {qaOperationContext} from './qaOperationContext.ts';
 import {p5LeadIntakeTransport} from './p5LeadIntake.ts';
 
@@ -26,8 +25,8 @@ import {p5LeadIntakeTransport} from './p5LeadIntake.ts';
  *   On only while `P5_CRM_DELIVERY` is `on` (`crm-disabled` otherwise), and only for requests saved
  *   since the lead system began taking them (`PROJECT_REQUEST_LEADS_SINCE`; `P5_REQUEST_LEADS_SINCE`
  *   sets another moment), so older requests the team already answered do not arrive all at once.
- *   A synthetic QA request is never posted, and a failed post may be retried because P5 keeps one
- *   lead per request id.
+ *   A [QA] name is still posted. Only a customer confirmation to @example.invalid is skipped.
+ *   A failed post may be retried because P5 keeps one lead per request id.
  *
  * The canonical review receiver (canonicalReviewTransport.ts) is not used here and stays gated,
  * untouched. Configuration values and provider errors never enter status payloads.
@@ -44,8 +43,20 @@ export async function runtimeIntakeTransports():Promise<Record<'customer'|'team'
  const crm=p5LeadIntakeTransport({enabled:process.env.P5_CRM_DELIVERY==='on',since:process.env.P5_REQUEST_LEADS_SINCE});
  return {customer:email,team:email,crm};
 }
-export async function processIntakeDeliveries(limit=2){
+export async function processIntakeDeliveries(limit=2,options?:{budgetMs?:number;timeoutMs?:number}){
  if(qaOperationContext())return {processed:0};
  const site=intakeSite(ESTIMATOR_BRAND.id);if(!site)return {processed:0};
- return intakeDeliveryWorker({query,site,transports:await runtimeIntakeTransports(),suppressed:suppressSyntheticEstimateNotifications}).run(limit);
+ return intakeDeliveryWorker({query,site,transports:await runtimeIntakeTransports(),budgetMs:options?.budgetMs,timeoutMs:options?.timeoutMs}).run(limit);
+}
+/** How long the save request itself may spend delivering before the background driver takes over. */
+export const INTAKE_INLINE_BUDGET_MS=8_000;
+/**
+ * Deliver during the save, then keep the self-triggered driver as the fallback.
+ * A channel that finished is not sent again. A channel this pass did not start stays pending for the driver.
+ */
+export async function deliverSavedIntake():Promise<void>{
+ try{await processIntakeDeliveries(3,{budgetMs:INTAKE_INLINE_BUDGET_MS,timeoutMs:7_000});}
+ catch(error){console.error(`[p5-intake] inline delivery stopped: ${error instanceof Error?error.message:error}`);}
+ const {kickDriver}=await import('./estimateDriver.ts');
+ kickDriver('intake-saved');
 }

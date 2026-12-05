@@ -176,7 +176,6 @@ export function generateLocalBusinessSchema(city?: string): SchemaContext {
       opens: hours === 'Closed' ? undefined : schemaTime(hours.split(' - ')[0]),
       closes: hours === 'Closed' ? undefined : schemaTime(hours.split(' - ')[1]),
     })).filter(spec => spec.opens),
-    priceRange: '$$',
     areaServed: businessAreaServed(),
     ...(BUSINESS_INFO.reviewCount > 0
       ? {
@@ -245,7 +244,6 @@ export function generateServiceSchema(serviceName: string, serviceDescription: s
       telephone: SCHEMA_TELEPHONE,
       email: BUSINESS_INFO.email,
       hasCredential: CONTRACTOR_CREDENTIAL,
-      priceRange: '$$',
       contactPoint: PUBLIC_CONTACT_POINT,
     },
     // The page city is the area served, not a second PostalAddress.

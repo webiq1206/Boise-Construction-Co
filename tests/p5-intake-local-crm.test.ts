@@ -121,20 +121,16 @@ test('the local check is the P5 lead transport\'s own: what may be posted, and w
  assert.equal(validateIntakeLocalCrm({...envelope(request('addition')),leadKey:'p5-intake-'+'0'.repeat(64)}),'payload-review');
  assert.equal(validateIntakeLocalCrm(envelope(request('addition',{projectId:`${site}:not-a-project`}))),'payload-review');
  assert.equal(validateIntakeLocalCrm(envelope(request('addition',{contact:{name:'Fictional Person',email:'',phone:'',preferredContact:'either'}}))),'contact-review');
- // A synthetic request is never a lead, whatever mailbox it names: there is no allowlist that lets one through.
+ // A [QA] name is a real request on this path. The customer confirmation is skipped later only for @example.invalid.
  const qa=request('addition',{contact:{name:'[QA] Fictional Person',email:'fictional@unapproved.invalid',phone:'',preferredContact:'email'}});
- const previous=process.env.SYNTHETIC_QA_EMAIL_ALLOWLIST;
- try{
-  delete process.env.SYNTHETIC_QA_EMAIL_ALLOWLIST;assert.equal(validateIntakeLocalCrm(envelope(qa)),'synthetic-suppressed');
-  process.env.SYNTHETIC_QA_EMAIL_ALLOWLIST='fictional@unapproved.invalid';assert.equal(validateIntakeLocalCrm(envelope(qa)),'synthetic-suppressed');
- }finally{if(previous===undefined)delete process.env.SYNTHETIC_QA_EMAIL_ALLOWLIST;else process.env.SYNTHETIC_QA_EMAIL_ALLOWLIST=previous;}
+ assert.equal(validateIntakeLocalCrm(envelope(qa)),null);
 });
 
 test('the runtime crm channel is the P5 lead transport, and crm-disabled without the variable',async()=>{
  const fresh=request('addition'),old=request('addition',{savedAt:'2026-10-20T12:00:00.000Z'});
  const reference=p5LeadIntakeTransport({enabled:true});
  // Without the variable, and with any value that is not exactly "on".
- for(const env of [{},{P5_CRM_DELIVERY:'off'},{P5_CRM_DELIVERY:'ON'},{P5_CRM_DELIVERY:'true'},{P5_CANONICAL_REVIEW_TOKEN:'offline-only'},{LEAD_DASHBOARD_KEY:'offline-only',LEAD_DASHBOARD_API_URL:'https://crm.example.invalid/api/external/leads'}] as Record<string,string>[])
+ for(const env of [{},{P5_CRM_DELIVERY:'off'},{P5_CRM_DELIVERY:'true'},{P5_CANONICAL_REVIEW_TOKEN:'offline-only'},{LEAD_DASHBOARD_KEY:'offline-only',LEAD_DASHBOARD_API_URL:'https://crm.example.invalid/api/external/leads'}] as Record<string,string>[])
   await withSite(env,noNetwork,async()=>{
    const {crm}=await runtimeIntakeTransports();
    assert.equal(await crm.readiness(fresh),'crm-disabled',JSON.stringify(env));
@@ -149,7 +145,7 @@ test('the runtime crm channel is the P5 lead transport, and crm-disabled without
   assert.equal(crm.validate!(envelope(fresh)),null);
   assert.equal(crm.validate!(envelope(fresh,'team')),'payload-review');
   // Requests saved before the lead system began taking them stay out, so old ones do not arrive all at once.
-  assert.equal(await crm.readiness(old),'crm-disabled');
+  assert.equal(await crm.readiness(old),'crm-before-cutoff');
   // The two mail channels are unchanged: this site's own transport, never replayed automatically.
   for(const mail of [customer,team]){assert.equal(mail.retryWindowMs,0);assert.equal(mail.identityScope,`${ESTIMATOR_BRAND.id}-email-no-automatic-replay`);}
   assert.notEqual(crm,customer);
@@ -207,8 +203,12 @@ test('a request P5 refuses is an error, and a synthetic or switched-off request 
   assert.equal(calls.length,1,`${name}: one post; the delivery worker decides about a retry`);
  }
  const qa=envelope(request('addition',{contact:{name:'[QA] Acceptance',email:'qa@example.invalid',phone:'',preferredContact:'either'}}));
- await withSite({P5_CRM_DELIVERY:'on'},noNetwork,async()=>assert.rejects((await runtimeIntakeTransports()).crm.send(qa),/synthetic-suppressed/));
+ await withSite({P5_CRM_DELIVERY:'on'},noNetwork,async()=>assert.rejects((await runtimeIntakeTransports()).crm.send(qa),/could not be reached/));
  await withSite({},noNetwork,async()=>assert.rejects((await runtimeIntakeTransports()).crm.send(frozen),/crm-disabled/));
+ await withSite({P5_CRM_DELIVERY:' ON '},noNetwork,async()=>{
+  const {crm}=await runtimeIntakeTransports();
+  assert.equal(await crm.readiness(request('addition')),null);
+ });
 });
 
 // ---------------------------------------------------------------------------
