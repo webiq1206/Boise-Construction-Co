@@ -35,7 +35,7 @@ const GREETING: ChatMessage = {
 const EXCLUDED_PREFIXES = ["/admin", "/subcontractor"];
 
 /**
- * Replies reference internal pages as bare paths ("/consultation",
+ * Replies reference internal pages as bare paths ("/estimate",
  * "/instant-estimate"). Render those as links; everything else stays plain text.
  */
 function renderMessageText(text: string) {

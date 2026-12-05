@@ -76,7 +76,7 @@ function executeGetBusinessInfo(input: unknown): string {
         email: SITE_CONFIG.email,
         location: SITE_CONFIG.address.cityState,
         serviceArea: SITE_CONFIG.address.serviceArea,
-        consultationPage: "/consultation",
+        consultationPage: "/estimate",
         requestPage: "/estimate",
         instantEstimatePage: "/instant-estimate",
       });
