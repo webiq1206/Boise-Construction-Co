@@ -35,13 +35,15 @@ import { InlineEstimateCTA } from './InlineEstimateCTA';
 import { RelatedPostCards } from './RelatedPostCards';
 import { Section } from './Section';
 import { SectionedArticle } from './SectionedArticle';
+import { liveCopy } from '@/server/publishedRanges';
 
 interface BlogPostLayoutProps {
   post: BlogPostData;
   formatDate: (date: string) => string;
 }
 
-export function BlogPostLayout({ post, formatDate }: BlogPostLayoutProps) {
+export async function BlogPostLayout({ post, formatDate }: BlogPostLayoutProps) {
+  post = await liveCopy(post);
   const heroImage = getBlogHeroImage(post.slug, post.heroImage);
   const heroAlt = getBlogImageAlt(post.slug);
   const blogPath = `/blog/${post.slug}`;

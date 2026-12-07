@@ -68,7 +68,7 @@ export const GBP_DESCRIPTION =
 export const GBP_LINKS = {
   website: SITE,
   appointment: `${SITE}/contact`,
-  estimator: `${SITE}/instant-estimate`,
+  estimator: `${SITE}the instant estimate`,
   resources: `${SITE}/resources`,
   review: `${SITE}/review`,
 } as const;
@@ -305,7 +305,7 @@ export const GBP_PRODUCTS: GbpProduct[] = [
     category: 'Consultation & Tools',
     name: 'Instant estimate',
     price: 'Free',
-    url: `${SITE}/instant-estimate`,
+    url: `${SITE}the instant estimate`,
     description:
       'A preliminary price range on screen for a new home, a home addition, a detached garage or shop, or an ADU. Not a quote or a bid: a starting point for conversation.',
   },
@@ -335,7 +335,7 @@ export interface GbpQaEntry {
 export const GBP_QA_SEED: GbpQaEntry[] = [
   {
     question: 'Do you provide free estimates?',
-    answer: `Yes. We offer a free planning consultation where we talk through your lot, your program, and a realistic budget band - no pressure, no obligation. Your first conversation and project review are free. Paid planning, design or feasibility work is only started after you approve its scope and price in writing. You can also get an instant estimate, a preliminary price range, online at ${SITE}/instant-estimate`,
+    answer: `Yes. We offer a free planning consultation where we talk through your lot, your program, and a realistic budget band - no pressure, no obligation. Your first conversation and project review are free. Paid planning, design or feasibility work is only started after you approve its scope and price in writing. You can also get an instant estimate, a preliminary price range, online at ${SITE}the instant estimate`,
   },
   {
     question: 'What areas do you serve?',
@@ -344,7 +344,7 @@ export const GBP_QA_SEED: GbpQaEntry[] = [
   },
   {
     question: 'How much does it cost to build a house in Boise?',
-    answer: `Our instant estimate gives a 2,400 square foot home with an attached 2-car garage a preliminary range from the instant estimate at /instant-estimate at Essential finish and the instant estimate at Signature finish, with design, engineered plans and permit fees included and the land excluded. Site work beyond a typical lot is budgeted separately. These are preliminary ranges, not bids.`,
+    answer: `Our instant estimate gives a 2,400 square foot home with an attached 2-car garage {{p5:span:home-2400:builder:mid}}, with design, engineered plans and permit fees included and the land excluded. Site work beyond a typical lot is budgeted separately. These are preliminary ranges, not bids.`,
   },
   {
     question: 'Do you handle permits?',
@@ -373,7 +373,7 @@ export const GBP_QA_SEED: GbpQaEntry[] = [
   },
   {
     question: 'Do you build barndominiums or shop homes?',
-    answer: `Yes - post-frame and steel-framed homes pairing finished living space with working shop square footage, mostly on rural Ada and Canyon County acreage. Our instant estimate has no shop home project, so it prices the halves separately (preliminary, November 2026): a 1,600 sq ft new home with no garage at the instant estimate at Essential to Signature finish, land excluded, and a 1,200 sq ft detached garage or shop at the instant estimate. A shop home is priced from a line-item budget after a lot walkthrough: ${SITE}/services/shop-homes-barndominiums`,
+    answer: `Yes - post-frame and steel-framed homes pairing finished living space with working shop square footage, mostly on rural Ada and Canyon County acreage. Our instant estimate has no shop home project, so it prices the halves separately (preliminary, November 2026): a 1,600 sq ft new home with no garage {{p5:money:home-1600-no-garage:builder:mid}}, land excluded, and a 1,200 sq ft detached garage or shop on the instant estimate. A shop home is priced from a line-item budget after a lot walkthrough: ${SITE}/services/shop-homes-barndominiums`,
   },
   {
     question: 'What is design-build?',
@@ -408,7 +408,7 @@ export const GBP_POSTS_STARTER: GbpPost[] = [
     headline: 'Price your build on your own schedule',
     body: 'Answer a few questions about your new home, addition, ADU or shop and see a preliminary price range from our instant estimate.',
     buttonLabel: 'Get an instant estimate',
-    buttonUrl: `${SITE}/instant-estimate`,
+    buttonUrl: `${SITE}the instant estimate`,
     photoHint: 'Estimator screenshot or budget worksheet',
   },
   {

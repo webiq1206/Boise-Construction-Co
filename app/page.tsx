@@ -8,6 +8,8 @@ import { ProjectGallerySection } from "@/components/sections/ProjectGallerySecti
 import { HomePageSchema } from "@/components/seo/HomePageSchema";
 import { withBrandPageMetadata } from '@/lib/brand-page-metadata';
 import { buildCanonical,fitDescription } from "@/lib/page-metadata";
+import { HOMEPAGE_FAQS } from "@/shared/homepageFaqs";
+import { liveCopy } from "@/server/publishedRanges";
 import { SITE_CONFIG } from "@/shared/siteConfig";
 import { CONSULT_BULLETS,SITE_TAGLINE } from "@/shared/siteContent";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -41,7 +43,8 @@ export const metadata: Metadata = withBrandPageMetadata(({
   },
 }), "/");
 
-export default function HomePage() {
+export default async function HomePage() {
+  const faqs = await liveCopy(HOMEPAGE_FAQS);
   return (
     <div className="flex flex-col bg-background">
       {/* PAGE ORDER IS THE SALES CONVERSATION, IN THE ORDER A HOMEOWNER HAS IT.
@@ -66,7 +69,7 @@ export default function HomePage() {
           number land well; everything below it answers what the number raised. */}
       <HomePageSchema />
       <HomeHero />
-      <ApprovedHome />
+      <ApprovedHome faqs={faqs} />
       <ProjectGallerySection limit={1} />
       <BudgetInclusionsSection />
       <div id="contact" className="scroll-mt-24" aria-hidden="true" />

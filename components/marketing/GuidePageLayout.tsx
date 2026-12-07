@@ -33,13 +33,15 @@ import { RelatedPostCards } from './RelatedPostCards';
 import { anchorCase } from '@/lib/anchorCase';
 import { Section } from './Section';
 import { SectionedArticle } from './SectionedArticle';
+import { liveCopy } from '@/server/publishedRanges';
 
 interface GuidePageLayoutProps {
   guide: GuidePageData;
   formatDate: (date: string) => string;
 }
 
-export function GuidePageLayout({ guide, formatDate }: GuidePageLayoutProps) {
+export async function GuidePageLayout({ guide, formatDate }: GuidePageLayoutProps) {
+  guide = await liveCopy(guide);
   const hub = getHubBySlug(guide.hubSlug);
   const heroImage = getBlogHeroImage(guide.slug, guide.heroImage);
   const heroAlt = getBlogImageAlt(guide.slug);

@@ -42,7 +42,7 @@ export const HOMEPAGE_FAQS: HomepageFaq[] = [
   },
   {
     q: "How much does it cost to build a house in Boise and the Treasure Valley?",
-    a: "Our instant estimate gives a 2,400 square foot home with an attached 2-car garage a preliminary range from the instant estimate at /instant-estimate at Essential finish and the instant estimate at Signature finish, with design, engineered plans and permit fees included and the land excluded. Smaller, simpler designs come in lower, while foothills sites, steep grades, and highly detailed interiors cost more. Land, site work beyond a typical lot, and utility connections are separate and vary more between lots than the house itself does, which is why we price them as their own lines rather than folding them into a square-foot number. If that release is unavailable, call for pricing.",
+    a: "Our <a href=\"/instant-estimate\">instant estimate</a> gives a 2,400 square foot home with an attached 2-car garage {{p5:span:home-2400:builder:mid}}, with design, engineered plans and permit fees included and the land excluded. Smaller, simpler designs come in lower, while foothills sites, steep grades, and highly detailed interiors cost more. Land, site work beyond a typical lot, and utility connections are separate and vary more between lots than the house itself does, which is why we price them as their own lines rather than folding them into a square-foot number. If that release is unavailable, call for pricing.",
   },
   {
     q: "How are you different from other home builders in the Treasure Valley?",

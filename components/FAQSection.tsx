@@ -26,11 +26,11 @@ export { HOMEPAGE_FAQS };
  * handles keyboard and screen-reader behaviour correctly and there was no
  * reason to rebuild that.
  */
-export function FAQSection() {
+export function FAQSection({ faqs = HOMEPAGE_FAQS }: { faqs?: typeof HOMEPAGE_FAQS }) {
   const [showAll, setShowAll] = useState(false);
   // Every question is rendered so the full answers ship in the HTML; the ones past
   // the initial count are only hidden until "Show all" is pressed.
-  const visibleFaqs = HOMEPAGE_FAQS;
+  const visibleFaqs = faqs;
 
   return (
     <Section id="faq" surface="bone" spacing="xl" edge>
@@ -69,10 +69,10 @@ export function FAQSection() {
                 </AccordionItem>
               ))}
             </Accordion>
-            {!showAll && HOMEPAGE_FAQS.length > INITIAL_FAQ_COUNT && (
+            {!showAll && faqs.length > INITIAL_FAQ_COUNT && (
               <div className="mt-8">
                 <button type="button" className={familyButtonClass({ variant: "secondary", size: "lg" })} onClick={() => setShowAll(true)}>
-                  Show all {HOMEPAGE_FAQS.length} questions
+                  Show all {faqs.length} questions
                 </button>
               </div>
             )}

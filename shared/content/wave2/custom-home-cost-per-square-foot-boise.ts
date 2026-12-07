@@ -26,9 +26,9 @@ export const customHomeCostPerSquareFootBoise: BlogPostData = {
   ],
   wordCountTarget: 'cluster',
   quickAnswer:
-    'For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to a preliminary range from the instant estimate at /instant-estimate per square foot of living space at Essential to Signature finish, with design, engineered plans and permit fees included and the land excluded. That rate is an output of a finished project rather than a price, and it falls as a house gets larger because fixed costs spread further. Two builders can quote very different rates for the same house.',
+    'For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to {{p5:persqft:home-2400:builder:mid}} at Essential to Signature finish, with design, engineered plans and permit fees included and the land excluded. That rate is an output of a finished project rather than a price, and it falls as a house gets larger because fixed costs spread further. Two builders can quote very different rates for the same house.',
   keyTakeaways: [
-    'For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to the instant estimate per square foot of living space at Essential to Signature finish, excluding land.',
+    'For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to {{p5:persqft:home-2400:builder:mid}}, excluding land.',
     'The rate is calculated after a project is finished, so it describes that project only.',
     'Larger homes cost less per square foot because fixed costs spread over more area.',
     'A two-story costs less per square foot than a single-story of the same area.',
@@ -46,7 +46,7 @@ export const customHomeCostPerSquareFootBoise: BlogPostData = {
     {
       question: 'What is the cost per square foot to build a custom home in Boise?',
       answer:
-        'Our instant estimate gives a 2,400 square foot home with an attached 2-car garage a preliminary range from the instant estimate at /instant-estimate at Essential finish and the instant estimate at Signature finish, with design, engineered plans and permit fees included and the land excluded. The square-foot band is on the instant estimate at /instant-estimate of living space at Essential to Signature finish. For a 2,000 square foot home it is the instant estimate per square foot of living space. Steep foothills sites with detailed interiors cost more, because their site conditions are priced on top.',
+        'Our instant estimate gives a 2,400 square foot home with an attached 2-car garage {{p5:span:home-2400:builder:mid}}, with design, engineered plans and permit fees included and the land excluded. The square-foot band is {{p5:persqft:home-2400:builder:mid}}. For a 2,000 square foot home it is {{p5:persqft:home-2000:builder:mid}}. Steep foothills sites with detailed interiors cost more, because their site conditions are priced on top.',
     },
     {
       question: 'Does cost per square foot include the garage?',
@@ -76,7 +76,7 @@ export const customHomeCostPerSquareFootBoise: BlogPostData = {
   ],
   content: `
 <h2 id="short-answer">The short answer, and its limits</h2>
-<p><strong>For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to a preliminary range from the instant estimate at /instant-estimate per square foot of living space at Essential to Signature finish, excluding land, but a rate is a description of a finished project rather than a price for a future one.</strong> Every builder in the Treasure Valley gets asked for a per-square-foot number, and every honest one gives it with a caveat attached. The caveat matters more than the number. A rate is what you get when you divide a total by an area after the fact, which means it carries every decision that project made and every item that builder chose to include. This article is about reading those rates properly, and it sits inside our <a href="/guides/boise-home-building-cost-guide">Boise home building cost guide</a>.</p>
+<p><strong>For a 2,400 square foot home with an attached 2-car garage, our instant estimate works out to {{p5:persqft:home-2400:builder:mid}} at Essential to Signature finish, excluding land, but a rate is a description of a finished project rather than a price for a future one.</strong> Every builder in the Treasure Valley gets asked for a per-square-foot number, and every honest one gives it with a caveat attached. The caveat matters more than the number. A rate is what you get when you divide a total by an area after the fact, which means it carries every decision that project made and every item that builder chose to include. This article is about reading those rates properly, and it sits inside our <a href="/guides/boise-home-building-cost-guide">Boise home building cost guide</a>.</p>
 
 <h2 id="what-it-is">What the figure actually is</h2>
 <p><strong>A cost per square foot is an output, not an input.</strong> Nobody builds a house by multiplying area by a rate. A builder prices a house by counting things: cubic yards of concrete, linear feet of wall, squares of roofing, window units, fixtures, doors, and the labor hours to install all of it. When that add-up is finished, you can divide by the floor area and produce a rate. Run the same exercise on the next house and you will get a different rate, because it is a different house. The number is a summary statistic, and like any summary statistic it is useful for comparison across similar things and misleading across dissimilar things.</p>

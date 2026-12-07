@@ -4,6 +4,7 @@ import {ArrowUpRight} from 'lucide-react';
 import {familyButtonClass} from '@/components/family/Button';
 import {Accordion,AccordionItem,AccordionTrigger,AccordionContent} from '@/components/ui/accordion';
 import {FAQSection} from '@/components/FAQSection';
+import type {HomepageFaq} from '@/shared/homepageFaqs';
 import {contentImageAlt} from '@/shared/imageAlts';
 import {localAlt} from '@/shared/localAlt';
 import {CTA_PRIMARY,CTA_QUOTE,PARENT_REVIEWS_LABEL} from '@/shared/ctaCopy';
@@ -27,7 +28,7 @@ function Rows({items,numbered=false}:{items:[string,string][];numbered?:boolean}
  * what happens next, who you are hiring, a quiet mid-page ask, where we build,
  * and the last objections. The request form follows in app/page.tsx.
  */
-export function ApprovedHome(){const b=brands['construction'];const primary='/estimate';
+export function ApprovedHome({faqs}:{faqs?: HomepageFaq[]}){const b=brands['construction'];const primary='/estimate';
  return <div className={`family-site family-${b.id}`} style={{'--f-accent':b.accent} as CSSProperties}>
 
  {/* 0. The instant estimate, sold once near the top: a headline, one sentence, three short
@@ -144,5 +145,5 @@ export function ApprovedHome(){const b=brands['construction'];const primary='/es
  {/* 9. Where we build. */}
  <ServiceArea image={{src:'/family/drive/square-2-stone-entry-with-oak-front-door.webp',alt:localAlt('Oak front door, stone entry and covered eaves',{subject:'custom home building'}),width:1200,height:1200}}><p className="f-eyebrow">AT HOME IN IDAHO</p><h2>Local people.<br/><em>Valley-wide reach.</em></h2><p>Serving Ada County and Canyon County.</p><nav className="fr-cities" aria-label="Service area cities">{cities.map(city=><a key={city} href={`/areas/${city.toLowerCase().replaceAll(" ","-")}`} aria-label={`Home builders in ${city}`}>{city}</a>)}</nav></ServiceArea>
 
- <FAQSection/>
+ <FAQSection faqs={faqs}/>
  </div>;}

@@ -272,7 +272,7 @@ test('the pages that open the instant estimate name the inputs and do not print 
 test('the cost guide table and the worksheet point at the instant estimate instead of a frozen figure', () => {
   const guide = readFileSync('shared/content/pillars/boise-home-building-cost-guide.ts', 'utf8');
   for (const label of ['New home, 1,600 sq ft', 'New home, 2,000 sq ft', 'New home, 2,400 sq ft', 'New home, 3,000 sq ft']) {
-    assert.match(guide, new RegExp(`<tr><td>${label}</td><td>the instant estimate`), label);
+    assert.match(guide, new RegExp(`<tr><td>${label}</td><td>\\{\\{p5:money:`), label);
     for (const id of ['home-1600', 'home-2000', 'home-2400', 'home-3000'] as const) {
       assert.equal(guide.includes(tier(id, 'builder')), false, label);
       assert.equal(guide.includes(tier(id, 'mid')), false, label);
@@ -280,7 +280,7 @@ test('the cost guide table and the worksheet point at the instant estimate inste
   }
   const pdf = readFileSync('shared/resourcePdfContent.ts', 'utf8');
   for (const name of ['Essential', 'Signature', 'Premium', 'Luxury']) {
-    assert.ok(pdf.includes(`['${name}', 'the instant estimate', 'the instant estimate', '___________']`), `worksheet row ${name}`);
+    assert.ok(pdf.includes(`['${name}', '{{p5:money:home-2400:`), `worksheet row ${name}`);
   }
   const c = figures.cases['home-2400'];
   for (const t of ['builder', 'mid', 'high', 'luxury'] as const) assert.equal(pdf.includes(range(c.tiers[t])), false);
