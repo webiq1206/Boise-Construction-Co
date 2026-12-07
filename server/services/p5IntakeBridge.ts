@@ -1,3 +1,4 @@
+import { sanitizeAttribution, ATTRIBUTION_TTL } from "../../lib/leadAttribution.ts";
 /**
  * Bridge from an accepted Construction consultation to the multi-brand intake
  * on p5homeco.com.
@@ -106,6 +107,7 @@ export const P5_PROJECT_TYPE_BY_VISITOR_LABEL: Readonly<Record<string, string>> 
 };
 
 export type ConsultationBridgeInput = {
+  attribution?: unknown;
   name: string;
   email?: string | null;
   phone?: string | null;
@@ -311,6 +313,14 @@ export function buildP5IntakePayload(input: ConsultationBridgeInput): Record<str
   const body: Record<string, unknown> = buildP5IntakeBody(input);
   if (input.files?.length) {
     body.files = input.files.map(({ name, url, contentType, size }) => ({ name, url, contentType, size }));
+  }
+  // Preserve the accepted touch in structured CRM fields, separate from customer notes.
+  const touch = sanitizeAttribution(input.attribution)?.latest;
+  if (touch && Date.now() - Date.parse(touch.at) <= ATTRIBUTION_TTL) {
+    for (const key of ["gclid", "gbraid", "wbraid", "fbclid", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"]) {
+      const value = touch.clickIds[key] ?? touch.campaign[key];
+      if (value && /^[A-Za-z0-9._~:-]{1,300}$/.test(value)) body[key] = value;
+    }
   }
   body.team_alert = P5_TEAM_ALERT_MODE;
   const teamNotes = sanitizeTeamNotes(input.teamNotes);
