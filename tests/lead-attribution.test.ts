@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {captureTouch,sanitizeAttribution,DENIED_CONSENT,attributionEvidence,appendAttributionEvidence} from '../lib/leadAttribution.ts';
 import {consentBootstrap} from '../lib/consentBootstrap.ts';
 import {googleTagBootstrap} from '../lib/analyticsBootstrap.ts';
+import {buildP5IntakePayload} from '../server/services/p5IntakeBridge.ts';
 import {intakeProjectReview} from '../lib/p5/intakeProjectReview.ts';
 import {intakeDeliveryEnvelope} from '../lib/p5/intakeDeliveryPayload.ts';
 import {emptyIntakeDetails,type IntakeSnapshot} from '../lib/p5/intakeContract.ts';
@@ -59,10 +60,21 @@ test('consent defaults precede vendor config and standard updates are observed',
 });
 test('CRM evidence stays in existing strict keyed review contract, not a second lead',()=>{
  const s:IntakeSnapshot={schema:1,projectId:'construction:fixture',draftId:'12345678-1234-4234-8234-123456789abc',originSite:'construction',currentSite:'construction',revision:1,contextVersion:0,savedAt:new Date().toISOString(),
- contact:{name:'Fixture',email:'fixture@example.invalid',phone:'',preferredContact:'email'},details:emptyIntakeDetails(),scope:{text:'Fixture scope',answers:{service:'new-construction'},extraction:null,uploads:[]},routing:routeIntake('construction','new-construction'),unresolved:[],attribution:sanitizeAttribution(evidence)};
+ contact:{name:'Fixture',email:'fixture@example.invalid',phone:'',preferredContact:'email'},details:emptyIntakeDetails(),scope:{text:'Fixture scope',answers:{service:'new-construction'},extraction:null,uploads:[]},routing:routeIntake('construction','new-construction'),unresolved:[]};
  const envelope=intakeDeliveryEnvelope(s,'crm','a'.repeat(64)),p=intakeProjectReview(envelope);
- assert.equal(p.request.details.transcript.length,1);
- assert.match(p.request.details.transcript[0].text,/fixture-click/);
+ assert.deepEqual(p.request.details.transcript,s.details.transcript,'No tracking data in customer conversation');
+ const input={name:'Fixture',email:'fixture@example.invalid',inquiryKey:s.draftId,submissionKind:'initial' as const,attribution:evidence};
+ const body=buildP5IntakePayload(input);
+ assert.equal(body.gclid,'fixture-click');
+ assert.equal(body.utm_campaign,'homes');
+ assert.equal(body.fbclid,undefined);
+ assert.deepEqual(buildP5IntakePayload(input),body);
+ assert.equal(buildP5IntakePayload({...input,attribution:{...evidence,consent:DENIED_CONSENT}}).gclid,undefined);
+ const fb=captureTouch('https://boiseconstruction.co/?fbclid=case_Mock123','');
+ const social=buildP5IntakePayload({...input,attribution:{...evidence,latest:fb}});
+ assert.equal(social.fbclid,'case_Mock123');
+ assert.equal(social.gclid,undefined);
+ assert.equal(fb.evidence,'meta_click_id');
  assert.equal(p.externalLeadId,envelope.leadKey);
  assert.equal(s.details.transcript.length,0,'Customer conversation is untouched');
  assert.deepEqual(intakeProjectReview(envelope),p,'Retry uses identical payload');
