@@ -5,6 +5,7 @@ import {captureTouch,sanitizeAttribution,DENIED_CONSENT,attributionEvidence,appe
 import {consentBootstrap} from '../lib/consentBootstrap.ts';
 import {googleTagBootstrap} from '../lib/analyticsBootstrap.ts';
 import {buildP5IntakePayload} from '../server/services/p5IntakeBridge.ts';
+import {buildConsultationTeamNotes} from '../server/services/consultationTeamNotes.ts';
 import {intakeProjectReview} from '../lib/p5/intakeProjectReview.ts';
 import {intakeDeliveryEnvelope} from '../lib/p5/intakeDeliveryPayload.ts';
 import {emptyIntakeDetails,type IntakeSnapshot} from '../lib/p5/intakeContract.ts';
@@ -78,6 +79,13 @@ test('CRM evidence stays in existing strict keyed review contract, not a second 
  assert.equal(p.externalLeadId,envelope.leadKey);
  assert.equal(s.details.transcript.length,0,'Customer conversation is untouched');
  assert.deepEqual(intakeProjectReview(envelope),p,'Retry uses identical payload');
+});
+test('Meta attribution is labeled internally without exposing the click ID',()=>{
+ const touch=captureTouch('https://boiseconstruction.co/?fbclid=fixture-meta-click','');
+ const attribution=sanitizeAttribution({version:1,consent:{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'},first:touch,latest:touch});
+ const notes=buildConsultationTeamNotes({attribution});
+ assert.ok(notes.includes('How they found us (browser reported): Meta click'));
+ assert.equal(notes.some(line=>line.includes('fixture-meta-click')),false);
 });
 test('website call config requires consent and uses only Google-issued callback values',()=>{
  const callbacks:Record<string,Function[]>={};const queued:any[]=[];
