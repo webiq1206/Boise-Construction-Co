@@ -185,6 +185,7 @@ export async function POST(request: NextRequest) {
         preferredContact: data.preferredContact,
         bestTime: data.requestKind === "callback" ? data.bestTimeToCall : undefined,
         teamNotes,
+        attribution: data.attribution,
       });
       bridge = forwarding;
       try {
