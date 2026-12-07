@@ -525,7 +525,7 @@
           "anchor": "Building a new home in Boise, Idaho",
           "title": "Building a new home in Boise, Idaho",
           "type": "guide",
-          "score": 0.431
+          "score": 0.442
         }
       ]
     },
@@ -5330,7 +5330,7 @@
           "anchor": "How much does it cost to build a house in Boise?",
           "title": "How much does it cost to build a house in Boise?",
           "type": "blog",
-          "score": -0.055
+          "score": -0.042
         }
       ]
     },
@@ -5639,16 +5639,16 @@
           "score": -0.03
         },
         {
+          "url": "/blog/cost-to-build-a-house-boise",
+          "anchor": "How much does it cost to build a house in Boise?",
+          "title": "How much does it cost to build a house in Boise?",
+          "type": "blog",
+          "score": -0.185
+        },
+        {
           "url": "/blog/adu-cost-boise",
           "anchor": "ADU cost in Boise",
           "title": "ADU cost in Boise",
-          "type": "blog",
-          "score": -0.186
-        },
-        {
-          "url": "/blog/multigenerational-home-design",
-          "anchor": "Designing a home for multiple generations",
-          "title": "Designing a home for multiple generations",
           "type": "blog",
           "score": -0.186
         }
@@ -5703,16 +5703,16 @@
           "score": -0.03
         },
         {
+          "url": "/blog/multigenerational-home-design",
+          "anchor": "Designing a home for multiple generations",
+          "title": "Designing a home for multiple generations",
+          "type": "blog",
+          "score": -0.186
+        },
+        {
           "url": "/blog/aging-in-place-home-design",
           "anchor": "Building a home you can age in",
           "title": "Building a home you can age in",
-          "type": "blog",
-          "score": -0.194
-        },
-        {
-          "url": "/blog/single-story-vs-two-story-home",
-          "anchor": "Single story vs two story: cost, lot, and livability",
-          "title": "Single story vs two story: cost, lot, and livability",
           "type": "blog",
           "score": -0.194
         }
@@ -5767,11 +5767,11 @@
           "score": -0.07
         },
         {
-          "url": "/blog/cost-to-build-a-house-boise",
-          "anchor": "How much does it cost to build a house in Boise?",
-          "title": "How much does it cost to build a house in Boise?",
+          "url": "/blog/single-story-vs-two-story-home",
+          "anchor": "Single story vs two story: cost, lot, and livability",
+          "title": "Single story vs two story: cost, lot, and livability",
           "type": "blog",
-          "score": -0.197
+          "score": -0.194
         },
         {
           "url": "/blog/custom-home-floor-plan-ideas-boise",
@@ -6866,7 +6866,7 @@
           "anchor": "How much does it cost to build a house in Boise?",
           "title": "How much does it cost to build a house in Boise?",
           "type": "blog",
-          "score": -0.282
+          "score": -0.277
         }
       ]
     },
@@ -7570,7 +7570,7 @@
           "anchor": "How much does it cost to build a house in Boise?",
           "title": "How much does it cost to build a house in Boise?",
           "type": "blog",
-          "score": -0.342
+          "score": -0.34
         }
       ]
     },

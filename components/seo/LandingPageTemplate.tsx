@@ -12,6 +12,7 @@ import { CTA_QUOTE } from '@/shared/ctaCopy';
 import { INSTANT_ESTIMATE_ACTION, QUOTE_REQUEST_PATH, type PrimaryAction } from '@/shared/instantEstimate';
 import { hasPlanningFigure } from '@/shared/contentData';
 import { SITE_CONFIG } from '@/shared/siteConfig';
+import { liveCopy } from '@/server/publishedRanges';
 import type { GalleryProject } from '@/shared/galleryData';
 import type { FAQItem } from '@/shared/seoContent';
 import { ArrowRight,ChevronRight,Star } from 'lucide-react';
@@ -256,7 +257,7 @@ function Emphasis({ text, phrase }: { text: string; phrase?: string }) {
   );
 }
 
-export function LandingPageTemplate({
+export async function LandingPageTemplate({
   h1,
   speakableSummary,
   overview,
@@ -287,6 +288,13 @@ export function LandingPageTemplate({
   faqs,
   related,
 }: LandingPageTemplateProps) {
+  ({
+    h1, speakableSummary, overview, overviewParagraphs, overviewEmphasis, heroLine,
+    costGuidance, benefits, inclusions, timeline, processSteps, localNote, sections, faqs,
+  } = await liveCopy({
+    h1, speakableSummary, overview, overviewParagraphs, overviewEmphasis, heroLine,
+    costGuidance, benefits, inclusions, timeline, processSteps, localNote, sections, faqs,
+  }));
   void showEstimatePrompt;
   const eyebrow = breadcrumbs[breadcrumbs.length - 2]?.name;
   const hasProof =

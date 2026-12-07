@@ -31,7 +31,8 @@
     "verify:no-em-dash": "node --import tsx scripts/verify-no-em-dash.ts",
     "verify:policy-copy": "node --import tsx --test tests/release2-policy.test.ts",
     "verify:response-language": "node --import tsx scripts/verify-response-language.ts",
-    "verify:published-prices": "node --import tsx --test tests/p5-published-figures.test.ts",
+    "verify:published-prices": "node --import tsx --test tests/p5-published-figures.test.ts tests/p5-no-hardcoded-prices.test.ts tests/p5-release-parity.test.ts tests/p5-live-figure-sample.test.ts",
+    "verify:no-dollar-literals": "node --import tsx scripts/verify-no-dollar-literals.ts",
     "pricing:p5-figures": "node --experimental-strip-types scripts/pricing/p5-published-figures.mts",
     "verify:local-estimators-retired": "node --import tsx --test tests/local-estimators-retired.test.ts",
     "verify:instant-estimate": "node --import tsx --test tests/instant-estimate.test.ts tests/home-instant-estimate-block.test.ts",
@@ -50,9 +51,10 @@
     "brand:preview": "node scripts/brand/generate-brand-assets.mjs --preview",
     "images:optimize": "node scripts/optimize-marketing-images-sharp.mjs",
     "verify:p5-shared": "node --import tsx --test tests/p5-shared-engine.test.ts tests/p5-review-schema.test.mjs",
+    "verify:replit-firewall": "node --import tsx --test tests/replit-firewall-lock.test.ts",
     "images:versions": "node scripts/build-image-versions.mjs",
     "verify:image-versions": "node --import tsx --test tests/image-versions.test.ts",
-    "prebuild": "npm run verify:db-safety && npm run verify:p5-shared && npm run verify:no-em-dash && npm run verify:response-language && npm run verify:policy-copy && npm run verify:family-chrome && npm run verify:instant-estimate && npm run verify:local-estimators-retired && npm run verify:published-prices && npm run verify:p5-intake && npm run verify:estimate && npm run verify:cost-pricing && npm run verify:engine-independent && npm run verify:golden && npm run verify:page-inventory && npm run verify:doc-coverage && npm run verify:plan-merge && npm run verify:plan-gating && npm run verify:re10-merge && npm run verify:estimate-audit && npm run verify:new-construction && npm run verify:lead-payload && npm run verify:budget && npm run verify:no-appliance-costs && npm run verify:re10 && npm run verify:re10-delivery && npm run verify:assessors && npm run links:generate && npm run audit:links && npm run verify:section-links && npm run verify:redirect-collisions && npm run resources:generate && npm run verify:content && npm run verify:meta-descriptions && npm run verify:images && npm run verify:image-paths && npm run verify:image-versions && npm run verify:llms && npm run verify:estimator-recovery && npm run test:instrumentation-startup",
+    "prebuild": "npm run verify:replit-firewall && npm run verify:db-safety && npm run verify:p5-shared && npm run verify:no-em-dash && npm run verify:response-language && npm run verify:policy-copy && npm run verify:family-chrome && npm run verify:instant-estimate && npm run verify:local-estimators-retired && npm run verify:published-prices && npm run verify:no-dollar-literals && npm run verify:p5-intake && npm run verify:estimate && npm run verify:cost-pricing && npm run verify:engine-independent && npm run verify:golden && npm run verify:page-inventory && npm run verify:doc-coverage && npm run verify:plan-merge && npm run verify:plan-gating && npm run verify:re10-merge && npm run verify:estimate-audit && npm run verify:new-construction && npm run verify:lead-payload && npm run verify:budget && npm run verify:no-appliance-costs && npm run verify:re10 && npm run verify:re10-delivery && npm run verify:assessors && npm run links:generate && npm run audit:links && npm run verify:section-links && npm run verify:redirect-collisions && npm run resources:generate && npm run verify:content && npm run verify:meta-descriptions && npm run verify:images && npm run verify:image-paths && npm run verify:image-versions && npm run verify:llms && npm run verify:estimator-recovery && npm run test:instrumentation-startup",
     "backlink:score": "node backlink-engine/src/score.mjs",
     "backlink:run": "node backlink-engine/src/run.mjs",
     "backlink:preflight": "node backlink-engine/src/preflight.mjs",
@@ -137,7 +139,6 @@
     "lru-cache": "^11.2.2",
     "lucide-react": "^0.453.0",
     "mammoth": "^1.12.2",
-    "memoizee": "^0.4.17",
     "next": "15.5.28",
     "next-themes": "^0.4.6",
     "openai": "^6.9.1",
@@ -171,7 +172,6 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.15",
     "@types/leaflet": "^1.9.21",
-    "@types/memoizee": "^0.4.12",
     "@types/node": "20.16.11",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
@@ -187,6 +187,12 @@
     "typescript": "5.6.3"
   },
   "overrides": {
-    "cross-spawn": "^7.1.2"
+    "cross-spawn": "^7.1.2",
+    "@google-cloud/storage": {
+      "p-limit": "2.3.0"
+    },
+    "p-locate": {
+      "p-limit": "2.3.0"
+    }
   }
 }

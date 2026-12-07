@@ -5,6 +5,7 @@
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import { buildResourcePdf } from '../lib/pdf/drawResourcePdf';
+import { liveCopy } from '../server/publishedRanges';
 import {
   ADA_CANYON_PERMIT_BLOCKS,
   BUDGET_WORKSHEET_BLOCKS,
@@ -37,7 +38,7 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
 
   for (const file of FILES) {
-    const bytes = await buildResourcePdf(file.blocks, file.footer);
+    const bytes = await buildResourcePdf(await liveCopy(file.blocks), file.footer);
     const outPath = path.join(OUT_DIR, file.name);
     await writeFile(outPath, bytes);
     console.log(`Wrote ${outPath} (${bytes.length} bytes)`);

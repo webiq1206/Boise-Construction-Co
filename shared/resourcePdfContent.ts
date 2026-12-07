@@ -33,10 +33,10 @@ export const BUDGET_WORKSHEET_BLOCKS: PdfBlock[] = [
     type: 'table',
     headers: ['Finish level', 'Preliminary range', 'Per sq ft of living space', 'Your target'],
     rows: [
-      ['Essential', '$758,597 to $944,520', '$317 to $394', '___________'],
-      ['Signature', '$993,557 to $1,237,040', '$414 to $516', '___________'],
-      ['Premium', '$1,321,797 to $1,645,700', '$551 to $686', '___________'],
-      ['Luxury', '$1,503,517 to $1,871,930', '$627 to $780', '___________'],
+      ['Essential', '{{p5:money:home-2400:builder:builder}}', '{{p5:persqft:home-2400:builder:builder}}', '___________'],
+      ['Signature', '{{p5:money:home-2400:mid:mid}}', '{{p5:persqft:home-2400:mid:mid}}', '___________'],
+      ['Premium', '{{p5:money:home-2400:high:high}}', '{{p5:persqft:home-2400:high:high}}', '___________'],
+      ['Luxury', '{{p5:money:home-2400:luxury:luxury}}', '{{p5:persqft:home-2400:luxury:luxury}}', '___________'],
     ],
   },
   {
@@ -81,7 +81,7 @@ export const BUDGET_WORKSHEET_BLOCKS: PdfBlock[] = [
   {
     type: 'bullets',
     items: [
-      `Instant estimate: ${SITE_CONFIG.siteUrl}/instant-estimate`,
+      `Instant estimate: ${SITE_CONFIG.siteUrl}the instant estimate`,
       `Cost guide: ${SITE_CONFIG.siteUrl}/guides/boise-home-building-cost-guide`,
       `Schedule a consultation: ${SITE_CONFIG.siteUrl}/contact`,
       `Phone: ${SITE_CONFIG.phone}`,

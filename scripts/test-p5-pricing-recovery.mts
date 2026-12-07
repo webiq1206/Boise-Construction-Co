@@ -1,4 +1,6 @@
 // Real isolated SQL and pricing orchestration, with synthetic provider responses.
+// The compiled book is closed unless this harness says so (owner, 4 December 2026, t2199u).
+process.env.P5_COMPILED_BOOK='test';
 import assert from 'node:assert/strict';
 import {mkdtemp,cp,writeFile,rm,mkdir,rename} from 'node:fs/promises';
 import {randomUUID,randomBytes} from 'node:crypto';
