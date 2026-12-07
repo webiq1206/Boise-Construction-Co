@@ -5,7 +5,7 @@ export const costToBuildAHouseBoise: BlogPostData = {
   title: 'How much does it cost to build a house in Boise?',
   seoTitle: 'Cost to Build a House in Boise, 2026',
   metaDescription:
-    'Cost to build a house in Boise in 2026: our instant estimate gives a 2,400 square foot home {{p5:span:home-2400:builder:mid}}, with design and permits, before land.',
+    'Cost to build a house in Boise in 2026: open the instant estimate for a preliminary range on a 2,400 square foot home, before land.',
   excerpt:
     'Our instant estimate gives a 2,400 square foot home with an attached 2-car garage {{p5:span:home-2400:builder:mid}}, with design, engineered plans and permit fees included and the land excluded. Here is where that money goes and why the range is so wide.',
   category: 'Home building costs',

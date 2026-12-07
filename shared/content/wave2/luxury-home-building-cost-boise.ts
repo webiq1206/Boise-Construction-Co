@@ -5,7 +5,7 @@ export const luxuryHomeBuildingCostBoise: BlogPostData = {
   title: 'What a luxury home costs to build in Boise',
   seoTitle: 'Luxury Home Building Cost in Boise',
   metaDescription:
-    'Luxury homes in Boise: our instant estimate gives a 2,400 square foot home {{p5:span:home-2400:luxury:luxury}} at Luxury finish. What separates it, and what you notice.',
+    'Luxury homes in Boise: open the instant estimate for a preliminary range on a 2,400 square foot home at Luxury finish.',
   excerpt:
     'The gap between a Signature home and a Premium or Luxury one is glazing, roof geometry, millwork, stone, mechanical systems, and site. Some of it shows. Some of it does not.',
   category: 'Home building costs',
