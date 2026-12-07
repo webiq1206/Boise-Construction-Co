@@ -40,6 +40,7 @@ export function mentionsInternalFigure(line: string): boolean {
 
 const EVIDENCE_LABELS: Record<AttributionTouch["evidence"], string> = {
   google_click_id: "Google Ads click",
+  meta_click_id: "Meta click",
   campaign_parameters: "campaign link",
   referral: "referral",
   direct: "direct visit",
