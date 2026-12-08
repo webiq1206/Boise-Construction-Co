@@ -34,6 +34,10 @@ function hashPhone(phone?: unknown): string | undefined {
 }
 
 export async function POST(req: Request) {
+  const allowed = (req.headers.get('cookie') || '').split(';').some(c => c.trim() === 'p5_construction_measurement=yes');
+  if (!allowed || req.headers.get('sec-gpc') === '1' || req.headers.get('dnt') === '1') {
+    return new Response(null, {status:204});
+  }
   const token = process.env.META_CAPI_ACCESS_TOKEN;
   const datasetId = process.env.META_DATASET_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
   if (!token || !datasetId) {

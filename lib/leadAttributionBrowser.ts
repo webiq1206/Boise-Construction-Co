@@ -3,10 +3,20 @@ declare global {interface Window {p5Consent?:AttributionConsent; p5ConsentResolv
 let state:LeadAttribution|undefined;
 let lastHref='';
 let restored=false;
-function consent(){return readConsent(typeof window==='undefined'?DENIED_CONSENT:window.p5Consent);}
+function consent(){
+  if(typeof window==='undefined'||!window.p5ConsentResolved||(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl===true||navigator.doNotTrack==='1')return DENIED_CONSENT;
+  return readConsent(window.p5Consent);
+}
 export function captureAttribution():void {
   if(typeof window==='undefined')return;
   const c=consent(),href=window.location.href;
+  if(c.analytics_storage!=='granted'){
+    state=undefined;lastHref='';restored=false;
+    if(window.p5ConsentResolved||(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl||navigator.doNotTrack==='1'){
+      try{localStorage.removeItem(ATTRIBUTION_KEY);}catch{}
+    }
+    return;
+  }
   const currentTouch=captureTouch(href,document.referrer);
   const tagged=Object.keys(currentTouch.campaign).length>0||Object.keys(currentTouch.clickIds).length>0;
   let internalRef=false;

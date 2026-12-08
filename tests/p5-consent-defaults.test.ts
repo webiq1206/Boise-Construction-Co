@@ -7,7 +7,7 @@ import { googleTagBootstrap } from '../lib/analyticsBootstrap.ts';
 
 const CONSENT_KEYS = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization'] as const;
 
-test('Google consent defaults are granted before any tag config', () => {
+test('Google consent defaults are denied before any tag config', () => {
   const window: {
     dataLayer: unknown[][];
     p5Consent: Record<string, string>;
@@ -25,13 +25,15 @@ test('Google consent defaults are granted before any tag config', () => {
   assert.equal(window.dataLayer[0][0], 'consent');
   assert.equal(window.dataLayer[0][1], 'default');
   for (const key of CONSENT_KEYS) {
-    assert.equal(window.p5Consent[key], 'granted', key);
-    assert.equal(defaults[key], 'granted', key);
+    assert.equal(window.p5Consent[key], 'denied', key);
+    assert.equal(defaults[key], 'denied', key);
   }
   assert.equal(defaults.wait_for_update, 500);
+  window.p5UpdateConsent({ ad_storage: 'granted' });
+  assert.equal(window.p5Consent.ad_storage, 'granted');
   window.p5UpdateConsent({ ad_storage: 'denied' });
   assert.equal(window.p5Consent.ad_storage, 'denied');
-  assert.equal(window.p5Consent.analytics_storage, 'granted');
+  assert.equal(window.p5Consent.analytics_storage, 'denied');
 });
 
 test('the tag bootstrap queues consent default before config and before the tag script', () => {
