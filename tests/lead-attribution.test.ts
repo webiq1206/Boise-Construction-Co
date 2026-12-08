@@ -51,8 +51,8 @@ test('consent defaults precede vendor config and standard updates are observed',
  vm.runInNewContext(consentBootstrap(),{window,CustomEvent:class{constructor(public type:string){}}});
  assert.equal(window.dataLayer[0][0],'consent');
  assert.equal(window.dataLayer[0][1],'default');
- assert.equal(window.p5Consent.ad_storage,'granted');
- assert.equal(window.p5Consent.analytics_storage,'granted');
+ assert.equal(window.p5Consent.ad_storage,'denied');
+ assert.equal(window.p5Consent.analytics_storage,'denied');
  window.gtag('consent','update',{...granted,ad_storage:'denied'});
  assert.equal(window.p5Consent.ad_storage,'denied');
  window.p5UpdateConsent({ad_storage:'granted'});
@@ -102,7 +102,7 @@ test('website call config requires consent and uses only Google-issued callback 
 test('accepted lead conversion ID deduplicates repeated callbacks and sessions',()=>{
  const events:unknown[][]=[];const storage=new Map();
  const prior=(globalThis as any).window;
- (globalThis as any).window={gtag:(...args:unknown[])=>events.push(args),sessionStorage:{getItem:(k:string)=>storage.get(k),setItem:(k:string,v:string)=>storage.set(k,v)}};
+ (globalThis as any).window={p5Consent:granted,gtag:(...args:unknown[])=>events.push(args),sessionStorage:{getItem:(k:string)=>storage.get(k),setItem:(k:string,v:string)=>storage.set(k,v)}};
  try{
   assert.equal(trackGoogleAdsLeadConversion({},'inquiry:fixture-attribution'),true);
   assert.equal(trackGoogleAdsLeadConversion({},'inquiry:fixture-attribution'),false);
@@ -112,7 +112,7 @@ test('accepted lead conversion ID deduplicates repeated callbacks and sessions',
  }finally{(globalThis as any).window=prior;}
 });
 function adsWindow(events:unknown[][],storage:Map<string,string>){
- return {gtag:(...args:unknown[])=>{if(args[1]==='conversion')events.push(args);},sessionStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}};
+ return {p5Consent:granted,gtag:(...args:unknown[])=>{if(args[1]==='conversion')events.push(args);},sessionStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}};
 }
 function sendTo(events:unknown[][]){return events.map(event=>(event[2] as {send_to:string}).send_to);}
 test('estimator finishes fire the estimator label and the form label once',()=>{
@@ -159,5 +159,15 @@ test('conv_ keys fire the form label only',()=>{
   assert.equal(trackGoogleAdsLeadConversion({},'conv_fixture'),false);
   assert.deepEqual(sendTo(events),[GOOGLE_ADS_LEAD_LABEL]);
   assert.equal((events[0][2] as any).transaction_id,'conv_fixture');
+ }finally{(globalThis as any).window=prior;}
+});
+
+test('a declined visit neither dispatches nor claims a conversion',()=>{
+ const events: unknown[][]=[];const storage=new Map<string,string>();
+ const prior=(globalThis as any).window;
+ (globalThis as any).window={...adsWindow(events,storage),p5Consent:DENIED_CONSENT};
+ try{
+  assert.equal(trackGoogleAdsLeadConversion({},'inquiry:no-ad-consent'),false);
+  assert.equal(storage.size,0);assert.equal(events.length,0);
  }finally{(globalThis as any).window=prior;}
 });

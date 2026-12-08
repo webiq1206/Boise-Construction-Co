@@ -48,6 +48,7 @@ export function trackMetaEvent(
 ): void {
   if (typeof window === 'undefined') return;
 
+  if (window.p5Consent?.ad_storage !== 'granted' || window.p5Consent.ad_user_data !== 'granted') return;
   const eventId =
     stableEventId ??
     (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -68,7 +69,7 @@ export function trackMetaEvent(
       body: JSON.stringify({
         eventName: name,
         eventId,
-        eventSourceUrl: window.location.href,
+        eventSourceUrl: window.location.origin + window.location.pathname,
         actionSource: 'website',
         customData: params,
         userData,
@@ -106,6 +107,7 @@ async function performClaimedLeadConversion(
   input: ClaimedLeadConversion,
 ): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  if (window.p5Consent?.ad_storage !== 'granted' || window.p5Consent.ad_user_data !== 'granted') return false;
   if (conversionInFlight.has(input.conversionId)) return false;
   conversionInFlight.add(input.conversionId);
 
@@ -142,7 +144,7 @@ async function performClaimedLeadConversion(
       return false;
     }
 
-    if (!eligible) return false;
+    if (!eligible || window.p5Consent?.ad_storage !== 'granted' || window.p5Consent.ad_user_data !== 'granted') return false;
 
     tracking.markInquiryConversionFired(input.conversionId);
     trackEvent('generate_lead', input.ga4Params);

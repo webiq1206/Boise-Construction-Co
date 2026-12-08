@@ -15,6 +15,7 @@ import { Providers } from '@/components/Providers'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { SITE_TAGLINE } from '@/shared/siteContent'
 import { SITE_CONFIG } from '@/shared/siteConfig'
+import { TrackingChoices } from '@/components/TrackingChoices'
 import { GoogleAnalytics } from '@/components/GoogleAnalytics'
 import { LeadAttribution } from '@/components/LeadAttribution'
 import { consentBootstrap } from '@/lib/consentBootstrap'
@@ -208,14 +209,16 @@ export default function RootLayout({
           <DeferredToaster />
           <AssistantWidget />
         </Providers>
+        <TrackingChoices>
         <GoogleAnalytics />
         <MetaPixel />
+        <MicrosoftClarity />
+        </TrackingChoices>
         <Script
           id="clarity-form-mask"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: clarityFormMaskScript }}
         />
-        <MicrosoftClarity />
         <ConversionTracking />
       </body>
     </html>

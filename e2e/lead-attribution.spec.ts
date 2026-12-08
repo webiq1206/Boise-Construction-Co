@@ -85,3 +85,16 @@ test('existing contact form carries hidden evidence and emits one accepted conve
  await expect.poll(()=>claims).toBe(1);
  await expect.poll(()=>page.evaluate(()=>(window as any).dataLayer.filter((x:any)=>x[0]==='event'&&x[1]==='conversion').length)).toBe(1);
 });
+
+test('mobile privacy controls allow measurement and remove evidence on withdrawal',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/?gclid=mobile-fixture');
+ await page.getByRole('button',{name:'Allow tracking'}).click();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('p5_acquisition_v1'))).toContain('mobile-fixture');
+ await page.getByRole('button',{name:'Privacy choices'}).click();
+ await page.getByRole('button',{name:'Decline'}).click();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('p5_acquisition_v1'))).toBeNull();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Privacy choices'})).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('p5_acquisition_v1'))).toBeNull();
+});
