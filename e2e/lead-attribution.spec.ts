@@ -31,6 +31,7 @@ test('ad landing, consent, cross-page first/latest evidence and revocation',asyn
 });
 test('organic phone stays normal; Google callback updates links and late DOM without a conversion click',async({page,baseURL})=>{
  await page.goto('/');
+ await page.waitForLoadState('networkidle');
  await expect(page.locator('a[href="tel:+12084771169"]').first()).toBeAttached();
  // Isolated Google callback test: network boundary above blocks all vendor requests.
  await page.evaluate(c=>{
