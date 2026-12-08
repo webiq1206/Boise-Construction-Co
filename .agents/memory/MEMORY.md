@@ -11,3 +11,4 @@
 - [Background ledger migration](background-ledger-migration.md) — preserve one runnable accounting ledger; request-side ambiguity checks must also cover autonomous workers.
 - [Live qualification accounting](live-qualification-accounting.md) — explicit bounded grants permit conservative accounting, not invoice claims; one canonical ledger prevents accidental budget resets.
 - [Attribution boundaries](attribution-boundaries.md) — preserve business identity and staff flow; pending consent is not revocation; mocked calls do not prove real Google conversions.
+- [Applying one unmerged PR](applying-unmerged-prs.md) — cherry-pick the PR commits; merging the PR head can drag in newer main commits the workspace lacks.
