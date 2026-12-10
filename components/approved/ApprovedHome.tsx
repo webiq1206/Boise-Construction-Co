@@ -6,7 +6,9 @@ import {Accordion,AccordionItem,AccordionTrigger,AccordionContent} from '@/compo
 import {FAQSection} from '@/components/FAQSection';
 import {contentImageAlt} from '@/shared/imageAlts';
 import {localAlt} from '@/shared/localAlt';
-import {CTA_PRIMARY,CTA_QUOTE,PARENT_REVIEWS_LABEL} from '@/shared/ctaCopy';
+import {CTA_PRIMARY,CTA_QUOTE} from '@/shared/ctaCopy';
+import { GOOGLE_REVIEWS } from '@/shared/googleReviews';
+import { ReviewsCarousel } from '@/components/ReviewsCarousel';
 import {P5_SOCIAL} from '@/shared/gbpProfile';
 import {INSTANT_ESTIMATE_PATH} from '@/shared/instantEstimate';
 import {HomeInstantEstimateProjects} from './HomeInstantEstimateProjects';
@@ -43,9 +45,15 @@ export function ApprovedHome(){const b=brands['construction'];const primary='/es
      <li><span>02</span>No appointment needed to see your range</li>
      <li><span>03</span>A preliminary range now, a firm written proposal after we visit</li>
     </ul>
-    <p className="fr-parent-reviews"><a className="f-link" href={P5_SOCIAL.maps} rel="noopener" target="_blank" data-testid="link-parent-reviews">{PARENT_REVIEWS_LABEL}</a></p>
    </div>
    <div className="fr-cta-strip-actions"><a className="f-button f-dark" href={INSTANT_ESTIMATE_PATH} data-cta="primary">{CTA_PRIMARY}</a><a className="f-link" href={primary}>{CTA_QUOTE} <Arrow/></a></div>
+  </div>
+  {/* The two Google reviews of the parent company, P5 Home Co (owner, 10 December 2026: the
+      review carousel on every family site). Labelled as the parent's, verbatim
+      (shared/googleReviews.ts), no rating, count or review schema. */}
+  <div className="f-container fr-parent-review">
+   <p className="f-eyebrow">GOOGLE REVIEWS OF P5 HOME CO, OUR PARENT COMPANY</p>
+   <ReviewsCarousel reviews={GOOGLE_REVIEWS} profileUrl={P5_SOCIAL.maps} source="Google review" label="Google reviews of P5 Home Co, our parent company"/>
   </div>
  </section>
 

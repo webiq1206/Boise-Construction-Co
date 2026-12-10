@@ -445,10 +445,15 @@ Every public route was captured at 390, 768 and 1440 and read. What changed:
 * **Parent profiles**: Facebook `https://www.facebook.com/p5homeco`,
   Instagram `https://www.instagram.com/p5_home_co` and the P5 Google Maps
   profile sit on the parent Organization's `sameAs` (`P5_SOCIAL`), never on
-  this brand's node. Neither P5 Google review is about new construction, so
-  this site quotes none: the homepage instant estimate band and
-  `EstimatePromptBand` link "Reviews of our parent company, P5 Home Co, on
-  Google". Never add a rating, count or review markup.
+  this brand's node. The homepage shows the two Google
+  reviews of P5 Home Co under the instant estimate band, labelled as the
+  parent's (owner, 10 December 2026: the review carousel goes on every family
+  site; this replaces the 20 November choice to quote none). Verbatim from
+  `shared/googleReviews.ts`, in `components/ReviewsCarousel.tsx` (the same file
+  as p5homeco.com): one continuous row of same-size cards, a card opens the
+  whole review, it stops on hover, focus, an open review or Pause, and does not
+  move with reduced motion. `EstimatePromptBand` keeps its "Reviews of our
+  parent company, P5 Home Co, on Google" link. Never add a rating, count or review markup.
 * **Author**: articles and guides show "By Nick Perkins, founder of P5 Home
   Co" (`shared/authors.ts`), linking p5homeco.com/about, and the Article
   schema names him as a Person with the company as publisher.
