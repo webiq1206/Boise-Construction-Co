@@ -114,7 +114,7 @@ export default function TermsOfServicePage() {
               <li>Formal warranty notice is given using the method stated in your signed agreement</li>
             </ul>
             <p>
-              See our <a href="/warranty" className="text-primary hover:underline">warranty page</a> for what is covered and how to get help with a completed project.
+              See our <a href="/warranty" className="text-primary underline underline-offset-2">warranty page</a> for what is covered and how to get help with a completed project.
             </p>
 
             <h2 id="document-section-10">Limitation of liability</h2>

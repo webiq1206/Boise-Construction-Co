@@ -541,3 +541,6 @@ html :is(.ed-on-gradient, .fr-band, .f-value, .f-contact, #budget) .ed-eyebrow-a
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Keep the accent readable on its section background. */
+html .fr-request .fr-request-copy h2 > em { color: #855618 !important; }
