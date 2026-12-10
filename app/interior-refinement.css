@@ -543,4 +543,4 @@ html :is(.ed-on-gradient, .fr-band, .f-value, .f-contact, #budget) .ed-eyebrow-a
 }
 
 /* Keep the accent readable on its section background. */
-html .fr-request .fr-request-copy h2 > em { color: #855618 !important; }
+html .fr-request .fr-request-copy h2 > em { color: var(--color-heading-accent-on-light) !important; }
