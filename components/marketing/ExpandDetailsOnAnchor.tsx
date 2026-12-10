@@ -2,54 +2,35 @@
 
 import { useEffect } from "react";
 
-/**
- * Companion to SectionedArticle's collapsible mode. In-page anchors (sidebar
- * TOC, jump chips, deep links) can target headings that live inside a closed
- * <details> section; without help the reader lands on a shut accordion - or,
- * for an h3 inside the hidden body, nowhere at all. This opens the target's
- * section before the browser scrolls, and re-scrolls after expansion so the
- * heading settles below the sticky header (scroll-margin-top does the offset).
- */
+/** Reopen a section even if the reader previously collapsed the target.
+ * Keep ordinary fragment links, Back, and modified clicks native. */
 export function ExpandDetailsOnAnchor() {
   useEffect(() => {
-    function openAndScroll(id: string) {
+    function reveal(fragment: string) {
+      if (!fragment) return;
+      let id: string;
+      try { id = decodeURIComponent(fragment); } catch { return; }
       const target = document.getElementById(id);
-      if (!target) return;
-      const details = target.closest("details");
-      if (details && !details.open) {
-        details.open = true;
-        /* The layout shifts as the section expands - scroll after it settles.
-           Instant, not smooth: this is a correction, not a transition. */
-        requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
-        });
-      }
+      const section = target?.closest<HTMLDetailsElement>("details.guide-section-details");
+      if (!target || !section || section.open) return;
+      section.open = true;
+      requestAnimationFrame(() => {
+        if (target.isConnected) target.scrollIntoView({ behavior: "instant", block: "start" });
+      });
     }
-
-    function onClick(e: MouseEvent) {
-      const link = (e.target as HTMLElement | null)?.closest?.(
-        'a[href^="#"]',
-      ) as HTMLAnchorElement | null;
-      if (!link) return;
-      const id = decodeURIComponent(link.getAttribute("href")!.slice(1));
-      if (id) openAndScroll(id);
+    function clicked(event: MouseEvent) {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+      if (link) reveal(link.hash.slice(1));
     }
-
-    function onHashChange() {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (id) openAndScroll(id);
-    }
-
-    // A deep link straight into a collapsed section.
-    onHashChange();
-
-    document.addEventListener("click", onClick);
-    window.addEventListener("hashchange", onHashChange);
+    const changed = () => reveal(window.location.hash.slice(1));
+    changed();
+    document.addEventListener("click", clicked, true);
+    window.addEventListener("hashchange", changed);
     return () => {
-      document.removeEventListener("click", onClick);
-      window.removeEventListener("hashchange", onHashChange);
+      document.removeEventListener("click", clicked, true);
+      window.removeEventListener("hashchange", changed);
     };
   }, []);
-
   return null;
 }
