@@ -1,5 +1,7 @@
 "use client";
 
+import { PhotoView } from '@/components/PhotoView';
+import { versionedSrc } from '@/lib/imageVersion';
 import Image from '@/components/VersionedImage';
 import { Reveal } from "@/components/Reveal";
 import { Section } from "@/components/marketing/Section";
@@ -36,6 +38,9 @@ function ProjectImageGrid({
 }) {
   const [hero, ...rest] = project.images;
   if (!hero) return null;
+  const photos = project.images.map(({ src, label }) => ({
+    src: versionedSrc(src), alt: contentImageAlt(src) || label, label,
+  }));
 
   return (
     <div className="project-film flex flex-col">
@@ -50,13 +55,14 @@ function ProjectImageGrid({
         <span className="absolute left-3 bottom-3 ed-small bg-background/85 px-2 py-1">
           {hero.label}
         </span>
+        <PhotoView photos={photos} />
       </div>
       {rest.length > 0 && (
         <div
           className={`grid ${lead ? (rest.length === 6 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4") : "grid-cols-3"}`}
           style={{ borderTop: "1px solid var(--ed-line)" }}
         >
-          {(lead ? rest : rest.slice(0, 3)).map((image) => (
+          {(lead ? rest : rest.slice(0, 3)).map((image, index) => (
             <div
               key={image.src}
               className="relative aspect-[4/3]"
@@ -73,6 +79,7 @@ function ProjectImageGrid({
               <span className="absolute left-2 bottom-2 ed-small bg-background/85 px-1.5 py-0.5 text-[0.65rem]">
                 {image.label}
               </span>
+              <PhotoView photos={photos} start={index + 1} />
             </div>
           ))}
         </div>
