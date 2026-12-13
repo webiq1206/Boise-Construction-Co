@@ -1,3 +1,4 @@
+import ProjectNextStep from "@/components/ProjectNextStep";
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { LandingProof,LandingSection } from '@/components/seo/LandingPageTemplate';
@@ -249,6 +250,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
         faqs={faqs}
         related={{ variant: 'area', citySlug: city.slug }}
       />
+      <ProjectNextStep topic={city.slug} />
     </></InteriorPage>
   );
 }

@@ -42,8 +42,8 @@ async function open(context, label) {
   page.on('pageerror', error => pageErrors.push({ label, message: error.message }));
   const response = await page.goto(base.href, { waitUntil: 'domcontentloaded', timeout: 120000 });
   if (!response?.ok()) throw new Error(`${label}: preview returned ${response?.status()}`);
-  await page.locator('.home-hero .fam-hero-copy').waitFor();
-  await page.locator('[data-hero-poster]').evaluate(image => image.decode());
+  await page.locator('.p5-cover .p5-cover-text').waitFor();
+  await page.locator('.p5-slides img[data-active=true]').evaluate(image => image.decode());
   await settle(page);
   return page;
 }
@@ -51,7 +51,7 @@ async function open(context, label) {
 async function capture(page, label, { short = false, menu = false } = {}) {
   await settle(page);
   const m = await page.evaluate(() => {
-    const hero = document.querySelector('.home-hero [data-family-hero]');
+    const hero = document.querySelector('.p5-cover[data-family-hero]');
     const header = document.querySelector('[data-family-header]'), bar = document.querySelector('[data-family-bar]');
     const rect = element => { const r = element.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom }; };
     const visible = element => element && getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility === 'visible';
@@ -60,11 +60,11 @@ async function capture(page, label, { short = false, menu = false } = {}) {
     const viewport = { width:innerWidth,height:innerHeight,visualHeight:visualViewport?.height ?? innerHeight,offsetTop:visualViewport?.offsetTop ?? 0 };
     const cta = hero.querySelector('[data-hero-cta="primary"]');
     return { viewport,hero:rect(hero),header:rect(header),bar:barVisible?rect(bar):null,barState:bar?.dataset.state,
-      minHeight:parseFloat(getComputedStyle(hero).minHeight),copy:rect(hero.querySelector('.fam-hero-copy')),
+      minHeight:parseFloat(getComputedStyle(hero).minHeight),copy:rect(hero.querySelector('.p5-cover-text')),
       headline:rect(hero.querySelector('h1')),cta:{...rect(cta),unobstructed:hit(cta)},
-      video:rect(hero.querySelector('video')),poster:rect(hero.querySelector('[data-hero-poster]')),
+      gallery:rect(hero.querySelector('.p5-slides')),poster:rect(hero.querySelector('.p5-slides img[data-active=true]')),
       proof:rect(document.querySelector('.fam-proof')),overflow:document.documentElement.scrollWidth>innerWidth+1,
-      heroScrollBox:hero.scrollHeight>hero.clientHeight+1,copyScrollBox:hero.querySelector('.fam-hero-copy').scrollHeight>hero.querySelector('.fam-hero-copy').clientHeight+1,
+      heroScrollBox:hero.scrollHeight>hero.clientHeight+1,copyScrollBox:hero.querySelector('.p5-cover-text').scrollHeight>hero.querySelector('.p5-cover-text').clientHeight+1,
       headerSafe:parseFloat(getComputedStyle(header).paddingTop),barSafe:bar?Math.max(0,parseFloat(getComputedStyle(bar).paddingBottom)-(parseFloat(getComputedStyle(bar).getPropertyValue('--bar-pad'))||12)):0 };
   });
   const floor = m.bar ? m.bar.y : m.viewport.visualHeight + m.viewport.offsetTop;
@@ -77,7 +77,7 @@ async function capture(page, label, { short = false, menu = false } = {}) {
   check(m.proof.y>=floor-1,`${label}: proof strip peeks into initial visible viewport`);
   check(!m.overflow,`${label}: horizontal overflow`);
   check(!m.heroScrollBox&&!m.copyScrollBox,`${label}: hero content is clipped or placed in an internal scroll box`);
-  for (const name of ['video','poster']) check(['x','y','width','height'].every(key=>close(m.hero[key],m[name][key])),`${label}: ${name} does not cover complete hero`);
+  for (const name of ['gallery','poster']) check(['x','y','width','height'].every(key=>close(m.hero[key],m[name][key])),`${label}: ${name} does not cover complete hero`);
   check(m.copy.y>=m.hero.y-1&&m.copy.bottom<=m.hero.bottom+1,`${label}: natural copy escapes hero bounds`);
   if (!short&&!narrowException) {
     check(close(m.hero.bottom,floor),`${label}: complete normal hero does not end exactly at fold`);

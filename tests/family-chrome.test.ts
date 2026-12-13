@@ -98,27 +98,31 @@ test('the footer renders the family row, NAP, hours and one registration link, w
   assert.equal(/>Boise ADU Co</.test(html), false);
 });
 
-test('the homepage video preserves family content, technical poster fallback and sourced proof without playback controls', () => {
+test('the gallery preserves a first-response photo, local headline, estimate and sourced proof', () => {
   const html = renderToStaticMarkup(React.createElement(HomeHero));
+  const hero = html.split('</section>')[0];
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  // Same H1 words as before the rollout.
-  assert.match(html, /<h1 class="fam-hero-title" id="family-hero-title">Custom home builder in Boise\. <span class="fam-hero-accent">Built around you\.<\/span><\/h1>/);
-  const cta = html.match(/<a [^>]*data-hero-cta="primary"[^>]*>([^<]+)<\/a>/);
+  assert.ok(hero.includes('Custom Home Builder <em>in Boise, Idaho</em>'));
+  const cta = hero.match(/<a [^>]*data-hero-cta="primary"[^>]*>([^<]+)<\/a>/);
   assert.ok(cta, 'hero primary CTA');
+  // Owner decision, 13 November 2026: the hero action is the central estimator.
   assert.match(cta[0], /href="\/instant-estimate"/);
-  assert.match(cta[0], /fam-btn--hero fam-btn--lg/);
   assert.equal(cta[1], 'Get an instant estimate');
-  assert.match(html, /<a href="tel:\+12084771169" class="fam-hero-link">Call or text \(208\) 477-1169<\/a>/);
-  assert.match(html, /<img data-hero-poster="" src="\/images\/construction\/boise-construction-co-poster.jpg" alt="Custom home building in Boise, Idaho by Boise Construction Co"/);
-  assert.match(html, /<video[^>]*muted=""[^>]*loop=""[^>]*playsinline=""[^>]*preload="none"/);
-  const video = html.match(/<video\b[^>]*>/)?.[0];
-  assert.ok(video, 'decorative background video');
-  assert.doesNotMatch(video, /\scontrols(?:\s|=|>)/i, 'no native playback controls');
-  assert.doesNotMatch(html, /<button\b|role="(?:button|switch|slider)"/i, 'no custom, renamed or hidden hero playback controls');
-  assert.doesNotMatch(html, /<source[^>]*video\//, 'video sources wait only for browser responsive-media initialization');
-  assert.doesNotMatch(html, /Concept design imagery|Representative imag/);
-  const support = html.match(/<p class="fam-hero-support">([^<]+)<\/p>/)?.[1] ?? '';
-  assert.ok(support.split(/\s+/).length <= 14, support);
+  assert.equal((hero.match(/data-hero-cta="primary"/g) ?? []).length, 1);
+  assert.match(hero,/data-fit="viewport"/);
+  assert.match(hero,/aria-roledescription="carousel"/);
+  const slides = hero.match(/<img [^>]+>/g) ?? [];
+  assert.equal(slides.length,4);
+  assert.ok(slides[0].includes('/p5-collection/stone.webp'));
+  assert.match(slides[0],/fetchPriority="high"/i);
+  assert.match(slides[0],/data-active="true"/);
+  assert.match(slides[0],/loading="eager"/);
+  for(const img of slides.slice(1)) assert.match(img,/loading="lazy"/);
+  for(const img of slides) assert.match(img,/alt="[^"]+"/);
+  for(const label of ['Previous image','Play slideshow','Next image']) assert.ok(hero.includes('aria-label="'+label+'"'));
+  assert.doesNotMatch(hero, /<video\b|Concept design imagery|Representative imag/);
+  const support = hero.match(/<p class="p5-intro">([^<]+)<\/p>/)?.[1] ?? '';
+  assert.ok(support && support.split(/\s+/).length <= 14, support);
   // Proof: only facts already published on the site.
   assert.match(html, /Line-item budget before construction/);
   assert.match(html, /Written updates every Friday/);
