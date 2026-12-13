@@ -23,6 +23,7 @@ export function HomeInstantEstimateProjects() {
     <section
       className={`approved-estimate fr-band ${planning.planningSection} ${styles.section}`}
       id="estimate-by-project"
+      data-family-bar-yield=""
       aria-labelledby="estimate-by-project-title"
       data-testid="home-instant-estimate-projects"
     >

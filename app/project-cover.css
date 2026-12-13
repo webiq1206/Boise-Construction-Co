@@ -164,3 +164,5 @@ html:has([data-family-header] [aria-haspopup="dialog"][aria-expanded="true"]) .p
 @media (min-width:1180px) {
   html .p5-cover .p5-rotation {right:max(100px, var(--p5-edge))}
 }
+
+#estimate-by-project a {scroll-margin-block:calc(var(--header-height, 76px) + 12px) 88px}
