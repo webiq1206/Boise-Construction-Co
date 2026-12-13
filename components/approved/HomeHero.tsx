@@ -1,3 +1,5 @@
+import ProjectStudio from "@/components/studio/ProjectStudio";
+import planningPage from "@/components/studio/construction.json";
 import ProjectCover, { ProjectPlanner } from "@/components/ProjectCover";
 import { ProofStrip } from "@/components/family/ProofStrip";
 import {
@@ -10,6 +12,9 @@ export function HomeHero() {
   return (
     <>
       <ProjectCover brand="construction" />
+      <ProjectStudio page={planningPage} />
+      <details className="p5-extra">
+        <summary>Construction services, estimates and credentials</summary>
       {/* Facts this site already publishes, nothing new: the line-item budget, the
           Friday updates, one accountable team, and the DOPL-linked registration. */}
       <ProofStrip
@@ -28,6 +33,7 @@ export function HomeHero() {
         ]}
       />
       <ProjectPlanner brand="construction" />
+      </details>
     </>
   );
 }

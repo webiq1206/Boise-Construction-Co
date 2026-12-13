@@ -34,6 +34,8 @@ export function ApprovedHome(){const b=brands['construction'];const primary='/es
 
  {/* 0. The instant estimate, sold once near the top: a headline, one sentence, three short
      benefits and the button. The quote request stays beside it as the path to a person. */}
+ <details className="p5-extra">
+  <summary>Building options, our process and service areas</summary>
  <section className="fr-cta-strip fr-instant-band" id="instant-estimate" aria-labelledby="instant-estimate-band-title">
   <div className="f-container">
    <div>
@@ -152,5 +154,6 @@ export function ApprovedHome(){const b=brands['construction'];const primary='/es
  {/* 9. Where we build. */}
  <ServiceArea image={{src:'/family/drive/square-2-stone-entry-with-oak-front-door.webp',alt:localAlt('Oak front door, stone entry and covered eaves',{subject:'custom home building'}),width:1200,height:1200}}><p className="f-eyebrow">AT HOME IN IDAHO</p><h2>Local people.<br/><em>Valley-wide reach.</em></h2><p>Serving Ada County and Canyon County.</p><nav className="fr-cities" aria-label="Service area cities">{cities.map(city=><a key={city} href={`/areas/${city.toLowerCase().replaceAll(" ","-")}`} aria-label={`Home builders in ${city}`}>{city}</a>)}</nav></ServiceArea>
 
+ </details>
  <FAQSection/>
  </div>;}
