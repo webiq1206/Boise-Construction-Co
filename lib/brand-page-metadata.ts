@@ -10,7 +10,11 @@ const COPY:Record<string,Record<string,Copy>>={
  // Construction keeps no copy here: its route metadata (lib/page-metadata.ts and
  // each route's own metadata export) is the single source for titles and
  // descriptions, so an edit lands where the author expects it.
- construction:{},
+ construction:{
+  "/services/custom-home-builder":{title:"Custom Homes in the Treasure Valley",description:"Compare custom home plans, site costs and construction budgets in Boise and the Treasure Valley. See what to ask a builder before choosing a lot."},
+  "/areas/caldwell":{title:"Custom Home Builder in Caldwell, ID",description:"Building in Caldwell? Compare custom and semi-custom homes, review your Canyon County lot and plan for site preparation, utilities and finishes."},
+  "/areas/meridian":{title:"Meridian Custom Home Builder",description:"Plan a custom home in Meridian, Idaho. Explore design options, compare building on your lot with choosing a new site and request a project estimate."},
+  "/services/energy-efficient-homes":{title:"Energy-Efficient Homes in Boise",description:"Plan an energy-efficient home in Boise. Compare insulation, window placement and heating and cooling choices with your builder before setting a budget."}},
  remodeling:{
   '/':{title:'Remodeling Contractor in Boise, ID',description:'Plan a kitchen, bathroom or whole-home remodel in Boise and the Treasure Valley. Explore design-build services, project scopes and budget guidance.'},
   '/services':{title:'Kitchen, Bath & Home Remodeling',description:'Explore kitchen, bathroom and whole-home remodeling, additions and ADUs in Boise and the Treasure Valley. See the scope of our design-build services.'},

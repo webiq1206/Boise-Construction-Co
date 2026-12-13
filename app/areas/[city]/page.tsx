@@ -46,6 +46,18 @@ export async function generateMetadata(
   })), "/areas/[city]");
 }
 
+const planningQuestions: Record<string, { question: string; answer: string }> = {
+  "boise": {"question": "How can I compare two Boise lots for the same floor plan?", "answer": "Mark the building footprint and driveway on each survey. Compare the usable yard, slope, utility routes and site work for each lot before comparing the combined land and build budgets."},
+  "meridian": {"question": "What should I check before choosing a plan for a Meridian subdivision?", "answer": "Get the recorded plat and any design guidelines. Check garage placement, lot coverage and exterior materials against the plan before paying for drawings that may need revisions."},
+  "eagle": {"question": "How does a sloped Eagle lot affect the build budget?", "answer": "Ask for a site sketch that shows the driveway, entry and finished floor elevations. Compare grading, retaining and drainage costs with a plan that follows the slope."},
+  "nampa": {"question": "What belongs in a build-on-your-lot comparison in Nampa?", "answer": "Ask each builder to identify utility connections, excavation, driveway work and finish allowances separately. A lower base price can leave more of those costs outside the contract."},
+  "kuna": {"question": "Can I plan a shop and home together on a Kuna parcel?", "answer": "Start with a site plan showing both footprints, vehicle access and utility routes. Confirm allowed uses for the parcel before deciding whether to build together or in phases."},
+  "star": {"question": "How do I allow for a future addition when building in Star?", "answer": "Sketch the future rooms alongside the initial plan. Check how an expansion would affect windows, rooflines, access and usable yard space before finalizing the footprint."},
+  "middleton": {"question": "What should I ask about utilities on land near Middleton?", "answer": "Request written confirmation of available services, connection locations and costs for the specific parcel. Separate work at the road from the cost of reaching the house."},
+  "caldwell": {"question": "What should I bring to a Caldwell lot review?", "answer": "Bring the parcel number, a survey if available, any recorded easements and a rough floor plan. Flag driveway access and the distance from services to the proposed home."},
+  "garden-city": {"question": "How do I evaluate a narrow Garden City infill lot?", "answer": "Draw the buildable width after setbacks and easements. Allow for parking, construction access and outdoor space before comparing a single-level plan with a two-story layout."},
+};
+
 export default async function AreaPage(props: { params: Promise<{ city: string }> }) {
   const params = await props.params;
   const city = getCityBySlug(params.city);
@@ -196,7 +208,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
     city.slug === 'middleton'
       ? 'Custom home builder in Middleton, Idaho'
       : `Home builder in ${city.name}, Idaho`;
-  const faqs = cityCopy?.faqs ?? [
+  const existingFaqs = cityCopy?.faqs ?? [
     ...AREA_PAGE_FAQS,
     {
       question: `Do you build in ${city.name}, Idaho?`,
@@ -208,6 +220,8 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
     },
   ];
 
+  const planning = planningQuestions[city.slug];
+  const faqs = planning ? [planning, ...existingFaqs] : existingFaqs;
   const schemas = [
     landingBreadcrumbs([
       { name: 'Home', url: '/' },
