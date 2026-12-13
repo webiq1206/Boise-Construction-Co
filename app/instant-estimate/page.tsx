@@ -147,7 +147,7 @@ export default async function InstantEstimatePage(props: {
                   from your answers, before anyone has seen the site.
                 </p>
                 <p className="ed-body">
-                  A firm written proposal follows a site visit, measurements and your selections.
+                  A firm written proposal follows a site visit, measurements and your selections. For a Treasure Valley build, ask whether the range includes site preparation, utility connections and the driveway before comparing bids.
                 </p>
               </div>
             </div>
