@@ -5,7 +5,7 @@ const planning = collection.construction;
 
 /** Only add the matching step. Keep unrelated guides and their own calls to action intact. */
 export default function ProjectNextStep({topic}: {topic: string}) {
-  const index = topics.findIndex(rule => rule.test(topic));
+  const index = topics[3].test(topic) ? 3 : topics.findIndex(rule => rule.test(topic));
   if (index < 0) return null;
   const choice = planning.ideas[index];
   if (choice.link.split("/").pop() === topic) return null;
