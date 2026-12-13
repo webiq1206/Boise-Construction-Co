@@ -50,15 +50,27 @@ const pause = page => page.evaluate(() => new Promise(resolve => requestAnimatio
     try {
       const response = await page.goto(base.href,{waitUntil:'networkidle',timeout:180000});
       check(response.ok(), `${key}: homepage status ${response.status()}`);
-      await page.locator('#estimate-by-project [data-estimator-project]').first().waitFor();
+      await page.locator('.p5-study[data-active="true"] #studio').waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({path:path.join(output,`first-${key}.png`)});
+      // Exercise both published disclosures before verifying their original project links.
+      for(const details of await page.locator('details.p5-extra').all()){
+        if(!await details.evaluate(d=>d.open))await details.locator(':scope > summary').click();
+      }
+      await page.locator('#estimate-by-project [data-estimator-project]').first().waitFor();
+      await page.locator('#more-guides').click();
+      await page.locator('.p5-study [data-photo]').first().click();
+      await page.locator('#viewer img').evaluate(image=>image.decode());
+      await page.locator('#viewer [data-close]').first().click();
       // Trigger real lazy images/reveals without changing rendered styles.
       await page.evaluate(async () => {
         for (let y=0; y<document.documentElement.scrollHeight; y+=Math.max(200,innerHeight/2)) {
           scrollTo(0,y); await new Promise(r=>setTimeout(r,30));
         }
-        await Promise.all([...document.images].map(image => image.decode().catch(()=>{})));
+        await Promise.all([...document.images].map(image => {
+          // Validate collapsed and offscreen media too, even if native lazy loading deferred it.
+          image.loading='eager';return image.decode().catch(()=>{});
+        }));
         scrollTo(0,0);
       });
       await pause(page);

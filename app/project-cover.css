@@ -159,3 +159,8 @@ html:has([data-family-bar]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + e
 /* When the navigation dialog takes over the screen, the mobile dock is removed.
    Keep its space while scrolling between the gallery and the planner. */
 html:has([data-family-header] [aria-haspopup="dialog"][aria-expanded="true"]) .p5-cover { --p5-bar:0px; }
+
+/* Keep next-image and floating chat distinct at the desktop breakpoint. */
+@media (min-width:1180px) {
+  html .p5-cover .p5-rotation {right:max(100px, var(--p5-edge))}
+}
