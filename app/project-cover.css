@@ -156,3 +156,6 @@ html:has([data-family-bar]) .p5-cover { --p5-bar: calc(var(--bar-height,0px) + e
   html .p5-cover .p5-actions {margin-top:12px}
   .p5-cover .p5-rotation {bottom:12px}
 }
+/* When the navigation dialog takes over the screen, the mobile dock is removed.
+   Keep its space while scrolling between the gallery and the planner. */
+html:has([data-family-header] [aria-haspopup="dialog"][aria-expanded="true"]) .p5-cover { --p5-bar:0px; }
