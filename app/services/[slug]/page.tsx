@@ -210,6 +210,20 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
 
   // ADUs and additions open with the split between this site and Boise
   // Remodeling Co, so the scope is clear before the long-form copy.
+  if (service.slug === "custom-home-builder") {
+    serviceSections.unshift({
+      heading: "What should I check before buying a lot?",
+      paragraphs: [
+        "Ask the utility providers where water, sewer and power actually connect. A line in the road can still leave a long trench to the house. On a sloped lot, compare driveway access, grading and drainage before settling on a floor plan.",
+        "For example, moving a garage closer to the road may shorten the driveway while adding retaining work. Mark both locations on the same survey and ask for separate site work allowances so you can compare them.",
+      ],
+      links: [
+        { label: "Bring the lot evaluation checklist", href: "/blog/lot-evaluation-checklist" },
+        { label: "Check the permit process", href: "/blog/boise-building-permit-guide" },
+        { label: "Compare home building costs", href: "/guides/boise-home-building-cost-guide" },
+      ],
+    });
+  }
   const sections: LandingSection[] = scopeSplit ? [scopeSplit, ...serviceSections] : serviceSections;
 
   const schemas = [
