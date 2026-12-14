@@ -339,6 +339,58 @@ function useQuote(){
 }
 
 const optionsPanel=field('scope-options');
+// Planning is opt-in. Only predefined selections and public inspiration images travel.
+const hub=document.createElement('a');
+const tools=['Compare project budgets','Plan a build within budget','Compare remodeling choices','Measure and plan cabinets','Plan a repair visit','Check ADU fit and financing'];
+hub.textContent=tools[brand]+' ↗';
+hub.href='https://p5homeco.com/my-project#team='+brand;
+hub.style.cssText='display:flex;align-items:center;min-height:48px;margin:12px 0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px;font-weight:600';
+optionsPanel.after(hub);
+const planSave=document.createElement('a');
+planSave.className='text-link';planSave.textContent='My Project at P5 ↗';
+planSave.href=hub.href;
+planSave.onclick=()=>{
+ const params=new URLSearchParams({team:String(brand)});
+ const add=(project,answers={})=>params.append('option',JSON.stringify({project,answers,tier:'mid'}));
+ if(!brand){
+   const entries=trades().ids.map(i=>['custom-home','bathroom-remodel','kitchen-cabinets',null,'adu','kitchen-remodel'][i]).filter(Boolean);
+   if(entries.length)params.set('compare',JSON.stringify(entries.map(project=>({project,tier:'mid',answers:{}}))));
+ }
+ if(brand===1)add('custom-home',{sqft:Number(value('sqft'))});
+ if(brand===2)add(['kitchen-remodel','bathroom-remodel','whole-home','addition'][plan.space||0],plan.space?{}:{scope:[null,'refresh','replace','redesign'][optionIndex('kitchen-scope')]});
+ if(brand===3)add('kitchen-cabinets',{size:[null,'small','medium','large'][optionIndex('run-size')]});
+ if(brand===4){
+   const counts=transferOptions('handyman');
+   if(counts)add('handyman',{tasks:Object.fromEntries(['door-adjust','shelf','faucet','patch-small'].map((id,i)=>[id,counts[i]]))});
+ }
+ if(brand===5&&plan.Size===1)add('adu',{type:'detached'});
+ for(const i of plan.fav.slice(0,10))params.append('image',location.origin+'/p5-studio/assets/'+images[i][0]+'.webp');
+ planSave.href='https://p5homeco.com/my-project#'+params;
+};
+one('[data-download]').parentElement.append(planSave);
+const caption=document.createElement('small');
+caption.textContent='Only options and inspiration transfer.';
+one('[data-download]').parentElement.after(caption);
+const layouts=document.createElement('details');
+layouts.id='compare-layouts';
+layouts.className='scope-options wrap';
+layouts.innerHTML='<summary>Compare two floor plans</summary><div class="pair-layout"></div><p>Concept layouts only. Garage and basement are separate. Choose one to use its living area in your estimate.</p>';
+hub.after(layouts);
+const grid=one('.pair-layout',layouts);
+for(let n=0;n<2;n++){
+ const panel=document.createElement('div');
+ panel.innerHTML='<label>Plan '+(n?'B':'A')+' · Living area<select>'+[1600,2000,2400,3000,3600].map(a=>'<option value="'+a+'">'+a.toLocaleString('en-US')+' sq ft</option>').join('')+'</select></label><label>Kitchen<select><option value="open">Open</option><option value="closed">Separate</option></select></label><figure></figure><button type="button" class="btn dark">Use plan '+(n?'B':'A')+'</button>';
+ const [size,layout]=all('select',panel);
+ size.value=n?'3000':value('sqft');layout.value=n?'closed':'open';
+ function refresh(){
+  const [w,d]=({1600:[40,40],2000:[50,40],2400:[60,40],3000:[60,50],3600:[60,60]})[size.value];
+  one('figure',panel).innerHTML=floorplan(w,d,layout.value==='closed',false).svg;
+ }
+ panel.onchange=refresh;
+ one('button',panel).onclick=()=>{field('sqft').value=size.value;field('layout').value=layout.value;set('View',1);renderPlan();layouts.open=false;field('new-plan').scrollIntoView({block:'center'})};
+ grid.append(panel);refresh();
+}
+if(location.hash==='#compare-layouts')layouts.open=true;
 function alignOptions(){
  if(!optionsPanel.open)return;
  const box=optionsPanel.getBoundingClientRect();
