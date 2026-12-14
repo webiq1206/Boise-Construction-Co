@@ -379,7 +379,7 @@ hub.after(layouts);
 const grid=one('.pair-layout',layouts);
 for(let n=0;n<2;n++){
  const panel=document.createElement('div');
- panel.innerHTML='<label>Plan '+(n?'B':'A')+' · Living area<select>'+[1600,2000,2400,3000,3600].map(a=>'<option value="'+a+'">'+a.toLocaleString('en-US')+' sq ft</option>').join('')+'</select></label><label>Kitchen<select><option value="open">Open</option><option value="closed">Separate</option></select></label><figure></figure><button type="button" class="btn dark">Use plan '+(n?'B':'A')+'</button>';
+ panel.innerHTML='<label>Plan '+(n?'B':'A')+' (sq ft)<select>'+[1600,2000,2400,3000,3600].map(a=>'<option value="'+a+'">'+a.toLocaleString('en-US')+'</option>').join('')+'</select></label><label>Kitchen<select><option value="open">Open</option><option value="closed">Closed</option></select></label><figure></figure><button type="button" class="btn dark">Use plan '+(n?'B':'A')+'</button>';
  const [size,layout]=all('select',panel);
  size.value=n?'3000':value('sqft');layout.value=n?'closed':'open';
  function refresh(){
