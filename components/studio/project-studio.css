@@ -1424,3 +1424,5 @@ main .fr-mosaic figcaption { color:#fff; background:linear-gradient(to top,rgba(
 
 .p5-study .scope-options .scope-inner .field{border:0;padding:0;background:none}
 .p5-study .scope-options .scope-inner .btn{margin:0}
+
+@media(max-width:480px){.family-construction .fr-request-grid>*{min-width:0;overflow-wrap:anywhere}.family-construction .fr-request-grid input:not([type=checkbox]){min-width:0;max-width:100%}}
