@@ -1,3 +1,4 @@
+import { ReadingCopy } from '@/components/marketing/GuideContentBlocks';
 import { ExpandDetailsOnAnchor } from '@/components/marketing/ExpandDetailsOnAnchor';
 import { InteriorHero,InteriorProjectAside } from '@/components/approved/InteriorLayout';
 import { HeroTextLink,PrimaryCta } from '@/components/approved/PrimaryCta';
@@ -420,7 +421,7 @@ export function LandingPageTemplate({
               </div>
               <Reveal delay={60}>
                 {costGuidance.paragraphs.map((p, i) => (
-                  <p key={i} className={i === 0 ? 'ed-lede' : 'ed-body mt-5'}>{p}</p>
+                  <p key={i} className={i === 0 ? 'ed-lede' : 'ed-body mt-5'}><ReadingCopy text={p} /></p>
                 ))}
                 {costGuidance.links && costGuidance.links.length > 0 && (
                   <ul className="mt-8 flex list-none flex-wrap gap-x-8 gap-y-3 p-0">
@@ -591,74 +592,74 @@ export function LandingPageTemplate({
                 </Reveal>
               </aside>
               <div className="reading-topics reading-planning">
-                <ExpandDetailsOnAnchor />
+                <ExpandDetailsOnAnchor label="Project details" />
                 {sections.map((section, i) => (
                   <Reveal key={section.heading} delay={Math.min(i, 4) * 60}>
                     <details
-                        className="guide-section-details reading-topic"
-                        open={sections.length === 1 || /\b(costs?|pricing|permits?|safety|warnings?|emergency|hazards?)\b/i.test(section.heading)}
-                      >
-                        <summary className="guide-section-summary"><h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28">{section.heading}</h2></summary>
-                        <div className="reading-copy">
-                    {section.paragraphs?.map((p, j) => {
-                      const bulletAt = section.bulletsAfterParagraph ?? (section.paragraphs!.length - 1);
-                      return (
-                        <Fragment key={j}>
-                          <p className={i === 0 && j === 0 && !costGuidance ? 'ed-lede mt-6 max-w-[52ch]' : j === 0 ? 'ed-body mt-6 max-w-[62ch]' : 'ed-body mt-4 max-w-[62ch]'}>
-                            <InlineLinks text={p} links={section.paragraphLinks?.[j]} />
-                          </p>
-                          {section.bullets && bulletAt === j && (
-                            <ul className="ed-body mt-4 max-w-[62ch] list-disc space-y-2 pl-5">
-                              {section.bullets.map((item) => (
-                                <li key={item}>{item}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </Fragment>
-                      );
-                    })}
-                    {section.subsections?.map((sub) => (
-                      <div key={sub.heading} className="mt-8 border-t pt-6" style={line}>
-                        <h3 className="ed-h4">{sub.heading}</h3>
-                        {sub.paragraphs.map((p, k) => (
-                          <p key={k} className="ed-body mt-3 max-w-[62ch]">{p}</p>
+                      className="guide-section-details reading-topic"
+                      open={sections.length === 1 || /\b(costs?|pricing|permits?|safety|warnings?|emergency|hazards?)\b/i.test(section.heading)}
+                    >
+                      <summary className="guide-section-summary"><h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28">{section.heading}</h2></summary>
+                      <div className="reading-copy">
+                        {section.paragraphs?.map((p, j) => {
+                          const bulletAt = section.bulletsAfterParagraph ?? (section.paragraphs!.length - 1);
+                          return (
+                            <Fragment key={j}>
+                              <p className={i === 0 && j === 0 && !costGuidance ? 'ed-lede mt-6 max-w-[52ch]' : j === 0 ? 'ed-body mt-6 max-w-[62ch]' : 'ed-body mt-4 max-w-[62ch]'}>
+                                <InlineLinks text={p} links={section.paragraphLinks?.[j]} />
+                              </p>
+                              {section.bullets && bulletAt === j && (
+                                <ul className="ed-body mt-4 max-w-[62ch] list-disc space-y-2 pl-5">
+                                  {section.bullets.map((item) => (
+                                    <li key={item}>{item}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </Fragment>
+                          );
+                        })}
+                        {section.subsections?.map((sub) => (
+                          <div key={sub.heading} className="mt-8 border-t pt-6" style={line}>
+                            <h3 className="ed-h4">{sub.heading}</h3>
+                            {sub.paragraphs.map((p, k) => (
+                              <p key={k} className="ed-body mt-3 max-w-[62ch]">{p}</p>
+                            ))}
+                          </div>
                         ))}
+                        {section.links && section.links.length > 0 && (
+                          <ul className="ed-rule-list mt-8">
+                            {section.links.map((link) => (
+                              <li key={link.href}>
+                                <Link href={link.href} className="ed-rule-link">
+                                  {link.label}
+                                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {section.figure && shownFigures.has(section.figure.src) && (
+                          <figure className="mt-8">
+                            <div className="relative aspect-[16/10] overflow-hidden" style={{ border: '1px solid var(--ed-line)' }}>
+                              <Image
+                                src={section.figure.src}
+                                alt={pageAlt(section.figure.src)}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 720px"
+                                className="object-cover img-brand-grade"
+                                loading="lazy"
+                              />
+                            </div>
+                            {section.figure.caption ? (
+                              <figcaption className="ed-small mt-3 text-muted-foreground">
+                                {section.figure.caption}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        )}
                       </div>
-                    ))}
-                    {section.links && section.links.length > 0 && (
-                      <ul className="ed-rule-list mt-8">
-                        {section.links.map((link) => (
-                          <li key={link.href}>
-                            <Link href={link.href} className="ed-rule-link">
-                              {link.label}
-                              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {section.figure && shownFigures.has(section.figure.src) && (
-                      <figure className="mt-8">
-                        <div className="relative aspect-[16/10] overflow-hidden" style={{ border: '1px solid var(--ed-line)' }}>
-                          <Image
-                            src={section.figure.src}
-                            alt={pageAlt(section.figure.src)}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 720px"
-                            className="object-cover img-brand-grade"
-                            loading="lazy"
-                          />
-                        </div>
-                        {section.figure.caption ? (
-                          <figcaption className="ed-small mt-3 text-muted-foreground">
-                            {section.figure.caption}
-                          </figcaption>
-                        ) : null}
-                      </figure>
-                    )}
-                        </div>
-                      </details>
-                    </Reveal>
+                    </details>
+                  </Reveal>
                 ))}
               </div>
             </div>
