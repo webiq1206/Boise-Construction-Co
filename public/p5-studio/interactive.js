@@ -268,7 +268,7 @@ function addDetails(){
    const lot=optionIndex('lot-status'),drawings=optionIndex('design-stage');
    if(lot)summary.push(choice('lot-status'));
    if(drawings)summary.push('House plans available');
-   field('lot-advice').textContent=[drawings&&picks[1][2],lot&&picks[lot===1?0:2][2]].filter(Boolean).join(' ');
+   field('lot-advice').textContent=drawings?'Bring your plans to review the layout and site fit.':lot===1?'Bring a survey to discuss slope and access.':lot===2?'Check utilities and grading before comparing lots.':'';
   }
  else if(brand===2&&!(plan.space||0)&&optionIndex('kitchen-scope'))summary.push(choice('kitchen-scope'));
  else if(brand===3&&optionIndex('run-size'))summary.push('Base cabinets · '+choice('run-size'));
