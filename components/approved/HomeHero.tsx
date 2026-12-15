@@ -1,6 +1,6 @@
 import ProjectStudio from "@/components/studio/ProjectStudio";
 import planningPage from "@/components/studio/construction.json";
-import ProjectCover, { ProjectPlanner } from "@/components/ProjectCover";
+import ProjectCover from "@/components/ProjectCover";
 import { ProofStrip } from "@/components/family/ProofStrip";
 import {
   CONTRACTOR_LICENSE_SEARCH_URL,
@@ -32,7 +32,6 @@ export function HomeHero() {
           },
         ]}
       />
-      <ProjectPlanner brand="construction" />
       </details>
     </>
   );
