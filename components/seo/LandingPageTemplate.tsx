@@ -1,3 +1,4 @@
+import { ExpandDetailsOnAnchor } from '@/components/marketing/ExpandDetailsOnAnchor';
 import { InteriorHero,InteriorProjectAside } from '@/components/approved/InteriorLayout';
 import { HeroTextLink,PrimaryCta } from '@/components/approved/PrimaryCta';
 import { Section } from '@/components/marketing';
@@ -397,7 +398,7 @@ export function LandingPageTemplate({
 {/* The scope list is this section's content. Area pages pass none, which
           used to leave the heading alone beside the sticky aside with an empty
           column, so the section only renders when there is a list to show. */}
-      {inclusions&&inclusions.length>0&&<div className="interior-detail-body"><div><p className="interior-eyebrow">A CLEAR SCOPE</p><p className="interior-statement">Plan the details.<br/><em>Know the next step.</em></p><ul className="interior-scope-list">{inclusions.map((item,i)=><li key={item}><span>{String(i+1).padStart(2,'0')}</span>{item}</li>)}</ul></div><InteriorProjectAside action={primaryAction}>{timeline&&<p className="ed-body mt-6">{timeline}</p>}</InteriorProjectAside></div>}
+      {inclusions&&inclusions.length>0&&<div className="interior-detail-body"><div><p className="interior-eyebrow">A CLEAR SCOPE</p><p className="interior-statement">What’s included</p><ul className="interior-scope-list">{inclusions.map((item,i)=><li key={item}><span>{String(i+1).padStart(2,'0')}</span>{item}</li>)}</ul></div><InteriorProjectAside action={primaryAction} /></div>}
 
       {/* ─── Cost and timeline expectation ───
           Cost guidance follows the concise scope and estimate sidebar. */}
@@ -571,7 +572,7 @@ export function LandingPageTemplate({
           <div className="ed-shell">
             <div className={`mx-auto grid max-w-3xl gap-10${priorityPlanning ? ` ${priorityStyles.guide}` : ''}`}>
               {/* Keep the guide index above centered copy at every width. */}
-              <aside aria-label="In this guide">
+              <aside aria-label="In this guide" data-reading-index="">
                 <Reveal>
                   <p className="ed-eyebrow">In this guide</p>
                   <ol className="m-0 list-none border-t p-0" style={line}>
@@ -589,10 +590,16 @@ export function LandingPageTemplate({
                   </ol>
                 </Reveal>
               </aside>
-              <div className="space-y-[clamp(48px,6vw,88px)]">
+              <div className="reading-topics reading-planning">
+                <ExpandDetailsOnAnchor />
                 {sections.map((section, i) => (
                   <Reveal key={section.heading} delay={Math.min(i, 4) * 60}>
-                    <h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28">{section.heading}</h2>
+                    <details
+                        className="guide-section-details reading-topic"
+                        open={sections.length === 1 || /\b(costs?|pricing|permits?|safety|warnings?|emergency|hazards?)\b/i.test(section.heading)}
+                      >
+                        <summary className="guide-section-summary"><h2 id={sectionId(section.heading)} className="ed-h2-sm ed-statement-wide scroll-mt-28">{section.heading}</h2></summary>
+                        <div className="reading-copy">
                     {section.paragraphs?.map((p, j) => {
                       const bulletAt = section.bulletsAfterParagraph ?? (section.paragraphs!.length - 1);
                       return (
@@ -649,7 +656,9 @@ export function LandingPageTemplate({
                         ) : null}
                       </figure>
                     )}
-                  </Reveal>
+                        </div>
+                      </details>
+                    </Reveal>
                 ))}
               </div>
             </div>
@@ -725,8 +734,8 @@ export function LandingPageTemplate({
             {/* Native disclosure: every answer stays in the HTML for search and
                 assistive technology, and one question is open at a time. */}
             <div className="lx-faq w-full border-t" style={line}>
-              {faqs.map((faq, i) => (
-                <details key={faq.question} name="landing-faq" open={i === 0} className="border-b" style={line}>
+              {faqs.map((faq) => (
+                <details key={faq.question} name="landing-faq" className="border-b" style={line}>
                   <summary><h3 className="ed-h4 text-left">{faq.question}</h3></summary>
                   <p className="ed-body text-[0.9375rem]"><InlineLinks text={faq.answer} links={faq.links} /></p>
                 </details>
