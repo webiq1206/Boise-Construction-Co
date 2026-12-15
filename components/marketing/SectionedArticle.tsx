@@ -19,8 +19,6 @@ interface SectionedArticleProps {
   /** How many sections stay expanded by default (long articles). */
   defaultOpenCount?: number;
   testId?: string;
-  /** When true, never collapse - render the full article inline (guides). */
-  forceExpanded?: boolean;
   /** Optional editorial figures inserted between H2 sections. */
   inlineFigures?: ArticleInlineFigurePlacement[];
 }
@@ -64,18 +62,19 @@ function renderSectionBody(
 
 export function SectionedArticle({
   html,
-  defaultOpenCount = 99,
+  defaultOpenCount = 0,
   testId = 'article-content',
-  forceExpanded = false,
   inlineFigures = [],
 }: SectionedArticleProps) {
   // A focusable region makes wide comparisons usable with keyboard and touch.
   html = labelTableCells(html).replace(/<table\b/gi, '<div role="region" aria-label="Scrollable comparison table" tabindex="0" class="article-table-scroll"><table')
     .replace(/<\/table>/gi, '</table></div>');
   const sections = splitHtmlByH2(html);
+  const groupByTopic = shouldUseCollapsibleSections(sections.length) ||
+    (sections.filter(section => section.headingHtml).length >= 3 && html.length > 2200);
   const hasInlineFigures = inlineFigures.length > 0;
 
-  if (!hasInlineFigures && (forceExpanded || !shouldUseCollapsibleSections(sections.length))) {
+  if (!hasInlineFigures && !groupByTopic) {
     return (
       <article className="blog-content prose-measure" data-testid={testId}>
         <div dangerouslySetInnerHTML={{ __html: html }} />
@@ -83,7 +82,7 @@ export function SectionedArticle({
     );
   }
 
-  if (forceExpanded || !shouldUseCollapsibleSections(sections.length)) {
+  if (!groupByTopic) {
     return (
       <article className="blog-content prose-measure space-y-0" data-testid={testId}>
         {sections.map((section, index) => (
@@ -102,12 +101,13 @@ export function SectionedArticle({
   }
 
   return (
-    <article className="prose-measure space-y-0" data-testid={testId}>
+    <article className="prose-measure space-y-0 reading-topics" data-testid={testId}>
       {/* TOC and jump-chip anchors may target headings inside closed
           sections; this opens the right section before the jump. */}
       <ExpandDetailsOnAnchor />
       {sections.map((section, index) => {
-        const isOpen = index < defaultOpenCount;
+        const isOpen = index < defaultOpenCount ||
+          /\b(safety|warnings?|hazards?|emergenc(?:y|ies)|when to stop|before you start)\b/i.test(section.headingText);
 
         if (!section.headingHtml) {
           return (
