@@ -166,3 +166,10 @@ html:has([data-family-header] [aria-haspopup="dialog"][aria-expanded="true"]) .p
 }
 
 #estimate-by-project a {scroll-margin-block:calc(var(--header-height, 76px) + 12px) 88px}
+
+/* Short phones need the lower edge for Call and Instant estimate.
+   Use the existing space above the copy, with full-size tap targets. */
+@media (max-width:640px) and (max-height:639px),
+       (max-width:359px) and (max-height:675px) {
+  html .p5-cover .p5-rotation {top:12px;right:var(--p5-edge);bottom:auto;left:auto}
+}
