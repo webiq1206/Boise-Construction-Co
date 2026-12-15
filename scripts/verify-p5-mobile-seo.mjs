@@ -30,6 +30,34 @@ try{
    results.mobile.push({width,visibleOverHero:true,visibleAfterHero:true,callLabeled:true});
   }
  }
+
+ // The call bar and help launcher must never intercept slideshow controls.
+ for (const [width,height] of [[320,568],[360,640],[1280,720],[1440,900]]) {
+  await page.setViewportSize({width,height});
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  const buttons=page.locator('.p5-rotation button');
+  await buttons.first().waitFor();
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  await delay(600);
+  assert.equal(await buttons.count(),3);
+  for(const control of await buttons.all()) {
+   assert.ok(await control.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width>=44 && r.height>=44 && [[.25,.25],[.5,.5],[.75,.75]].every(([x,y])=>
+     el.contains(document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)));
+   }), 'Slideshow button blocked at '+width+'x'+height);
+  }
+  const active=page.locator('.p5-slides [data-active="true"]');
+  const start=await active.getAttribute('src');
+  await buttons.last().click();
+  await page.waitForFunction(src=>document.querySelector('.p5-slides [data-active="true"]')?.getAttribute('src')!==src,start);
+  await buttons.first().click();
+  await page.waitForFunction(src=>document.querySelector('.p5-slides [data-active="true"]')?.getAttribute('src')===src,start);
+  await buttons.nth(1).click();
+  await page.getByRole('button',{name:'Pause slideshow',exact:true}).first().waitFor();
+  await buttons.nth(1).click();
+  await page.getByRole('button',{name:'Play slideshow',exact:true}).first().waitFor();
+ }
  const requested=new Set();async function sitemap(url){if(requested.has(url))return [];requested.add(url);const r=await page.request.get(url);if(!r.ok())return [];const body=await r.text();const urls=[...body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1].replaceAll('&amp;','&'));if(body.includes('<sitemapindex'))return (await Promise.all(urls.map(u=>sitemap(base+new URL(u).pathname)))).flat();return urls;}
  const paths=[...new Set(['/',...(await sitemap(base+'/sitemap.xml')).map(u=>new URL(u).pathname)].map(p=>p.replace(/\/$/,'')||'/'))];
  for(const route of paths){
