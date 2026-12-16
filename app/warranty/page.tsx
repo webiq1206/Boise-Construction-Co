@@ -219,7 +219,7 @@ export default function WarrantyPage() {
               <div>
                 <div className="lx-faq divide-y divide-border border-y border-border">
                   {FAQS.map((faq, i) => (
-                    <details key={faq.question} name="warranty-faq" open={i === 0}>
+                    <details key={faq.question} name="warranty-faq">
                       <summary><h3 className="ed-h4 text-left">{faq.question}</h3></summary>
                       <p className="ed-body">{faq.answer}</p>
                     </details>

@@ -16,8 +16,6 @@ export interface ArticleInlineFigurePlacement extends ArticleInlineFigureProps {
 
 interface SectionedArticleProps {
   html: string;
-  /** How many sections stay expanded by default (long articles). */
-  defaultOpenCount?: number;
   testId?: string;
   /** Optional editorial figures inserted between H2 sections. */
   inlineFigures?: ArticleInlineFigurePlacement[];
@@ -62,7 +60,6 @@ function renderSectionBody(
 
 export function SectionedArticle({
   html,
-  defaultOpenCount = 0,
   testId = 'article-content',
   inlineFigures = [],
 }: SectionedArticleProps) {
@@ -106,9 +103,6 @@ export function SectionedArticle({
           sections; this opens the right section before the jump. */}
       <ExpandDetailsOnAnchor />
       {sections.map((section, index) => {
-        const isOpen = index < defaultOpenCount ||
-          /\b(safety|warnings?|hazards?|emergenc(?:y|ies)|when to stop|before you start)\b/i.test(section.headingText);
-
         if (!section.headingHtml) {
           return (
             <div key={`section-${index}`} className="blog-content pb-8 border-b border-border">
@@ -121,7 +115,6 @@ export function SectionedArticle({
           <details
             key={`section-${index}`}
             className="guide-section-details group border-b border-border"
-            open={isOpen}
           >
             <summary className="guide-section-summary cursor-pointer list-none py-5 md:py-6 [&::-webkit-details-marker]:hidden">
               <div
