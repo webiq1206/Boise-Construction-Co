@@ -17,7 +17,7 @@ export const BRAND_EMAIL:BrandEmail={
   // The schedule block leads; the saved-estimate link follows it (leadSchedule.ts owns the words).
   estimateAction:({link,accent})=>{
     const schedule=embeddedSchedule({kind:'estimate',intent:'walkthrough',accent});
-    const button=link?`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin:0 0 18px"><tr><td align="center"><a href="${escape(link)}" style="display:inline-block;padding:13px 24px;border-radius:6px;background:${accent};color:#FFFFFF;font-size:15px;font-weight:700;text-decoration:none">View or update your estimate online</a></td></tr></table>`:'';
+    const button=link?`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin:0 0 18px"><tr><td align="center"><a href="${escape(link)}" style="display:block;padding:14px 14px;line-height:22px;background:#383837;border-bottom:4px solid ${accent};color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none">View or update your estimate online</a></td></tr></table>`:'';
     return {html:schedule.html+button,text:link?`${schedule.text}\n\nView or update your estimate online: ${link}`:schedule.text};
   },
   // The family P.S. closes the message.

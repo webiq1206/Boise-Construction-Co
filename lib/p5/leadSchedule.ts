@@ -89,6 +89,14 @@ export function contactLine(phone: string | undefined): string {
   return `If you have questions, just reply to this email or call ${shown}.`;
 }
 
+function contactParagraph(phone?: string): string {
+  const shown = phone?.trim() || DEFAULT_PHONE;
+  const digits = shown.replace(/\D/g, "");
+  if (!/^[+() .\d-]+$/.test(shown) || !/^1?\d{10}$/.test(digits)) return paragraph(contactLine(phone));
+  const number = digits.length === 10 ? "1" + digits : digits;
+  return paragraph(contactLine(phone)).replace(shown, `<a href="tel:+${number}" style="color:inherit;text-decoration:underline">${shown}</a>`);
+}
+
 /**
  * A full-width button. Primary is charcoal with white text and a brand
  * accent bar. Secondary is an outline on paper, shorter, so it reads as
@@ -253,7 +261,7 @@ export function estimatorConfirmation(input: EstimatorConfirmationInput): { subj
       ...(viewUrl
         ? [`<div style="height:12px;line-height:12px;font-size:0;">&nbsp;</div>`, bulletproofButton({ href: viewUrl, label: "View your estimate", variant: "secondary" })]
         : []),
-      paragraph(phone),
+      contactParagraph(input.phone),
       paragraph(signoff),
       postscript.html,
     ].join(""),
@@ -315,7 +323,7 @@ export function requestConfirmation(input: RequestConfirmationInput): { subject:
   const signoff = `The ${brandName} team`;
   const text = [`Hi ${first},`, "", thanks, "", schedule.text, "", phone, "", signoff].join("\n");
   const html = wrapHtml(
-    [paragraph(`Hi ${first},`), paragraph(thanks), schedule.html, paragraph(phone), paragraph(signoff)].join(""),
+    [paragraph(`Hi ${first},`), paragraph(thanks), schedule.html, contactParagraph(input.phone), paragraph(signoff)].join(""),
   );
   return { subject, text, html };
 }
