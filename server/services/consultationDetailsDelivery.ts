@@ -112,6 +112,7 @@ export function buildDetailsEmailHtml(lead: StoredLead, merge: DetailsMerge): st
     .join("");
   const tel = `tel:${lead.phone.replace(/[^\d+]/g, "")}`;
   return wrapEmailHtml({
+    contact: lead,
     title: "Details added",
     subtitle: lead.name,
     content: `
