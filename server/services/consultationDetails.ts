@@ -212,7 +212,6 @@ export interface DetailsDestinations {
    */
   customerEmail(lead: StoredLead, merge: DetailsMerge): Promise<void>;
   /** Lead dashboard (CRM) update. */
-  crm(lead: StoredLead, merge: DetailsMerge): Promise<void>;
   /** P5 intake (HubSpot and the P5 team email), submission_kind "details". Never throws. */
   p5(lead: StoredLead, merge: DetailsMerge, details: DetailsBody): Promise<P5BridgeResult>;
 }
@@ -271,8 +270,7 @@ export async function applyConsultationDetails(
     await run("adminEmail", () => deps.destinations.email(merged, merge, bridge));
     await bridge;
   })();
-  const [crm] = await Promise.all([
-    run("crm", () => deps.destinations.crm(merged, merge)),
+  await Promise.all([
     (async () => deps.destinations.customerEmail(merged, merge))().catch((error) => {
       console.error(
         "[consultation-details] customer confirmation failed:",
@@ -282,6 +280,6 @@ export async function applyConsultationDetails(
   ]);
   // The team email is still waiting for P5 when the visitor is answered, so it
   // is reported as deferred, not as delivered or failed.
-  const delivery: DetailsDelivery[] = [{ channel: "adminEmail", delivered: false, deferred: true }, crm];
+  const delivery: DetailsDelivery[] = [{ channel: "adminEmail", delivered: false, deferred: true }, { channel: "crm", delivered: false, deferred: true }];
   return { outcome: { status: "saved", lead: merged, merge, delivery }, background };
 }

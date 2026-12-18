@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import {appendAttributionEvidence} from '@/lib/leadAttribution';
 import { createHash } from "crypto";
 import { z } from "zod";
 import { getUncachableEmailClient } from "@/server/services/emailTransport";
@@ -21,7 +20,6 @@ import {
 } from "@/server/services/consultationEmail";
 import type { PropertyProfile } from "@/shared/propertyProfile";
 import { consultationBodySchema } from "@/server/services/consultationRequest";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
 import { createDrizzleInquiryIntake } from "@/server/services/inquiryIntake";
 import { deliverInquiryChannel, type InquiryDeliveryResult } from "@/server/services/inquiryDelivery";
 import { forwardConsultationToP5Intake, type P5BridgeResult } from "@/server/services/p5IntakeBridge";
@@ -30,7 +28,6 @@ import { sendSiteTeamEmail } from "@/server/services/siteTeamEmail";
 import { issueDetailsToken } from "@/server/services/consultationDetails";
 import { inspectLeadTrap, LeadRequestError, readBoundedJson } from "@/server/services/leadRequestGuard";
 import { clientKeyFrom, rateLimit } from "@/lib/rateLimit";
-import { buildLeadPropertyRecord, buildLeadNotes } from "@/server/services/leadRecord";
 
 // The body schema lives in server/services/consultationRequest.ts so the full
 // request and the "have us call you" callback shape are tested without a database.
@@ -157,7 +154,7 @@ export async function POST(request: NextRequest) {
     if (intakeResult.inserted) {
       // Started before the deliveries so it overlaps them, and kept alive with
       // after(). The visitor response, the local save, the customer email and
-      // the lead-dashboard forward never wait on it and cannot be changed by
+      // the client follow-up never wait on it and cannot be changed by
       // it. Only this site's own team email waits for its result, further
       // down, and that wait is inside after() too.
       const location = (data.propertyProfile as { city?: string; zip?: string } | null) ?? null;
@@ -195,20 +192,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Same complete record as the estimate-gate path, so a lead looks identical
-    // in the CRM regardless of which form produced it. Address may be empty when
-    // the enquiry is from someone still shopping for a lot.
-    const crmLead = {
-      name: data.name,
-      phone: data.phone,
-      email: data.email,
-      address: data.address,
-      zip: data.zip,
-      projectType: data.projectType,
-      message: data.message,
-      preferredContact: data.preferredContact,
-      requestKind: data.requestKind,
-    };
     const lead = {
       name: data.name, phone: data.phone, email: data.email, address: data.address,
       zip: data.zip, projectType: data.projectType, message: data.message,
@@ -263,35 +246,19 @@ export async function POST(request: NextRequest) {
       console.error("[consultation] Could not schedule the team email:", teamEmailErr);
     }
 
-    // The visitor waits for these only: the lead dashboard forward and the
-    // customer's confirmation. Neither depends on the bridge.
-    const delivery: InquiryDeliveryResult[] = await Promise.all([
-      deliverInquiryChannel(intake, {
+    // The same P5 receipt controls both CRM status and the team fallback.
+    // Keep this off the visitor path, including the response timeout.
+    if (bridge) {
+      const receipt = bridge;
+      const crm = deliverInquiryChannel(intake, {
         inquiryKey: intakeResult.inquiryKey, revisionKey: claimedRevisionKey, channel: "crm",
         deliver: async () => {
-          const result = await forwardToLeadDashboard({
-      fullName: data.name, email: data.email, phone: data.phone,
-      // Field names must match the dashboard's externalLeadSchema exactly; it
-      // strips anything it does not recognise rather than erroring.
-      propertyAddress: data.address || undefined,
-      city: (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.city || undefined,
-      state: (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.state || undefined,
-      zip: data.zip || (data.propertyProfile as { city?: string; state?: string; zip?: string } | null)?.zip || undefined,
-      projectTypes: data.projectType ? [data.projectType] : [],
-      finalNotes: data.message || undefined,
-      // Zoning, lot size, assessed value, owner and occupancy as structured
-      // fields, alongside the same rows the admin email renders.
-      property: buildLeadPropertyRecord(crmProfile),
-      // The whole request as text, in the notes field the dashboard keeps.
-      // No price: this site computes none.
-      estimateSummary: appendAttributionEvidence(buildLeadNotes(crmLead, crmProfile), data.attribution),
-      source: "boiseconstruction.co",
-          }, {
-            idempotencyKey: `crm:${intakeResult.inquiryKey}:${revisionKey}`,
-          });
-          if (!result.delivered) throw new Error(result.error || "CRM delivery failed");
+          if (!(await receipt).forwarded) throw new Error("P5 intake unconfirmed");
         },
-      }),
+      }).catch(error => console.error("[consultation] CRM status error:", error));
+      after(() => crm);
+    }
+    const delivery: InquiryDeliveryResult[] = await Promise.all([
       ...(data.email ? [deliverInquiryChannel(intake, {
         inquiryKey: intakeResult.inquiryKey, revisionKey: claimedRevisionKey, channel: "customerEmail",
         deliver: async () => {
@@ -325,6 +292,7 @@ export async function POST(request: NextRequest) {
       // The team email is decided after this response (see teamEmail above), so
       // it is reported as deferred, not as delivered or failed.
       delivery: [
+        { channel: "crm" as const, attempted: !!bridge, delivered: false, deferred: true },
         ...delivery.map(({ channel, attempted, delivered }) => ({ channel, attempted, delivered })),
         { channel: "adminEmail" as const, attempted: false, delivered: false, deferred: true },
       ],

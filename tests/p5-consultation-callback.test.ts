@@ -160,7 +160,7 @@ test("the route validates with the shared schema and stores the composed notes e
   assert.match(source, /bodySchema\.safeParse\(raw\)/);
   // One parsed message feeds the database row, the CRM forward, the email and the p5 bridge.
   assert.match(source, /message: data\.message \|\| null,/);
-  assert.match(source, /finalNotes: data\.message \|\| undefined,/);
+  assert.match(source, /forwardConsultationToP5Intake\(\{[^}]*message: data\.message,/);
   assert.match(source, /requestKind: data\.requestKind/);
   assert.doesNotMatch(source, /\/api\/callback/);
 });

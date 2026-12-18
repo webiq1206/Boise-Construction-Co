@@ -193,9 +193,6 @@ function recordingDestinations() {
     async customerEmail(_l, merge) {
       sent.push({ channel: "customer", block: merge.block, files: merge.files.length });
     },
-    async crm(_l, merge) {
-      sent.push({ channel: "crm", block: merge.block, files: merge.files.length });
-    },
     async p5(_l, merge) {
       sent.push({ channel: "p5", block: merge.block, files: merge.files.length });
       return { forwarded: true, alert: "unknown" as const };
@@ -213,14 +210,14 @@ test("applying details is idempotent: the same post twice saves and sends once",
   const first = await applyConsultationDetails(input, files, { repository, destinations });
   await first.background;
   assert.equal(first.outcome.status, "saved");
-  assert.deepEqual(sent.map((s) => s.channel).sort(), ["crm", "customer", "email", "p5"]);
+  assert.deepEqual(sent.map((s) => s.channel).sort(), ["customer", "email", "p5"]);
   assert.equal(repository.row.address, "123 Main St, Star, ID 83669");
   assert.match(repository.row.message ?? "", /^Custom home on land we own near Star\.\n\nDETAILS ADDED\nBuild site: /);
 
   const again = await applyConsultationDetails(input, files, { repository, destinations });
   await again.background;
   assert.equal(again.outcome.status, "unchanged");
-  assert.equal(sent.length, 4, "a repeated post sends nothing");
+  assert.equal(sent.length, 3, "a repeated post sends nothing");
   assert.equal(repository.applies, 1);
 
   const unknown = await applyConsultationDetails(details({ inquiryKey: "inq_notarequestweknowabout" }), [], { repository, destinations });
@@ -243,9 +240,6 @@ test("a failing destination does not undo the save or stop the others", async ()
         calls.push("customer");
         throw new Error("Resend down");
       },
-      async crm() {
-        calls.push("crm");
-      },
       async p5() {
         calls.push("p5");
         throw new Error("P5 down");
@@ -259,10 +253,10 @@ test("a failing destination does not undo the save or stop the others", async ()
     // reports it as deferred. It used to report the awaited send here.
     assert.deepEqual(result.outcome.delivery, [
       { channel: "adminEmail", delivered: false, deferred: true },
-      { channel: "crm", delivered: true },
+      { channel: "crm", delivered: false, deferred: true },
     ]);
   }
-  assert.deepEqual(calls.sort(), ["crm", "customer", "email", "p5"]);
+  assert.deepEqual(calls.sort(), ["customer", "email", "p5"]);
   // A bridge that throws reaches the team email as "could not confirm".
   assert.deepEqual(seenByEmail, { forwarded: false, alert: "unknown" });
 });
@@ -283,9 +277,6 @@ test("details: the visitor is answered while P5 is still working, and only the t
       async customerEmail() {
         order.push("customer email");
       },
-      async crm() {
-        order.push("crm");
-      },
       p5() {
         order.push("p5 started");
         return new Promise((resolve) => {
@@ -298,7 +289,7 @@ test("details: the visitor is answered while P5 is still working, and only the t
   // applyConsultationDetails has returned: this is the moment the route answers
   // the visitor. P5 has not answered and the team email has not been decided.
   assert.equal(result.outcome.status, "saved");
-  assert.deepEqual([...order].sort(), ["crm", "customer email", "p5 started", "team email asked"]);
+  assert.deepEqual([...order].sort(), ["customer email", "p5 started", "team email asked"]);
   assert.equal(order.includes("team email decided"), false, "the team email waits for the bridge result");
   assert.ok(result.background, "the bridge and the team email are handed to after()");
   const settled = await Promise.race([
@@ -319,12 +310,12 @@ test("details delivery: the team email is decided from the bridge and the custom
   const customer = source.indexOf("async customerEmail(lead, merge)");
   const crm = source.indexOf("async crm(lead, merge)");
   const p5 = source.indexOf("async p5(lead, merge, details)");
-  assert.ok(email > 0 && customer > email && crm > customer && p5 > crm);
+  assert.ok(email > 0 && customer > email && crm === -1 && p5 > customer);
   const teamBlock = source.slice(email, customer);
   assert.match(teamBlock, /sendSiteTeamEmail\(\{\s*bridge,/);
   assert.match(teamBlock, /recipients: \(\) => getAdminRecipientEmails\(SITE_CONFIG\.email\)/);
   assert.equal(source.split("getAdminRecipientEmails(").length - 1, 1, "the team is emailed from one place only");
-  const customerBlock = source.slice(customer, crm);
+  const customerBlock = source.slice(customer, p5);
   assert.equal(customerBlock.includes("bridge"), false);
   assert.equal(customerBlock.includes("sendSiteTeamEmail"), false);
   assert.match(source.slice(p5), /return forwardConsultationToP5Intake\(/);
@@ -333,7 +324,7 @@ test("details delivery: the team email is decided from the bridge and the custom
   const service = readFileSync(new URL("../server/services/consultationDetails.ts", import.meta.url), "utf8");
   const apply = service.slice(service.indexOf("export async function applyConsultationDetails"));
   const awaited = apply.slice(apply.indexOf("await Promise.all(["), apply.indexOf("const delivery: DetailsDelivery[]"));
-  assert.match(awaited, /destinations\.crm\(/);
+  assert.doesNotMatch(apply, /destinations\.crm\(/);
   assert.match(awaited, /destinations\.customerEmail\(/);
   assert.equal(awaited.includes("destinations.email("), false, "the visitor never waits for the team email");
   assert.equal(awaited.includes("bridge"), false, "the visitor never waits for the bridge");
