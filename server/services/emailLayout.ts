@@ -15,7 +15,7 @@ export const EMAIL_BRAND = {
   raised: "#3B403E",     // highlighted boxes, footer, badges
   hairline: "#454B49",   // borders + dividers
   text: "#F7F5F3",       // primary text (bone)
-  textMuted: "#9F9C97",  // secondary text (mist)
+  textMuted: "#BDBAB5",  // secondary text (mist)
   accent: "#D09A5C",     // ochre - links, bars, ticks (AA on charcoal)
   accentDeep: "#7E6344", // deep ochre fill
 } as const;
