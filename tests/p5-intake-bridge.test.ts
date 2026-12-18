@@ -259,9 +259,10 @@ test("consultation route: only the team email waits for the bridge, and it waits
   // neither of which knows about the bridge or the team email.
   assert.ok(delivery > teamEmailKeptAlive && response > delivery);
   const awaited = source.slice(delivery, response);
-  assert.match(awaited, /channel: "crm"/);
+  assert.doesNotMatch(awaited, /channel: "crm"/);
+  assert.match(source, /if \(!\(await receipt\)\.forwarded\)/);
   assert.match(awaited, /channel: "customerEmail"/);
-  assert.match(awaited, /forwardToLeadDashboard\(/, "BRC dashboard forward still runs and is not the bridge");
+  assert.doesNotMatch(source, /forwardToLeadDashboard\(/, "P5 is the only CRM destination");
   assert.match(awaited, /await getUncachableEmailClient/, "the customer email still goes through Resend on the visitor's path");
   for (const forbidden of ['channel: "adminEmail"', "bridge", "forwarding", "teamEmail", "sendSiteTeamEmail", "buildAdminEmailHtml", "getAdminRecipientEmails"]) {
     assert.equal(awaited.includes(forbidden), false, `the awaited deliveries must not mention ${forbidden}`);

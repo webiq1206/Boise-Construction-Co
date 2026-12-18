@@ -19,7 +19,6 @@ import {
   type LeadContact,
 } from "@/server/services/consultationEmail";
 import { getUncachableEmailClient } from "@/server/services/emailTransport";
-import { forwardToLeadDashboard } from "@/server/services/leadDashboardForward";
 import { forwardConsultationToP5Intake } from "@/server/services/p5IntakeBridge";
 import { buildDetailsTeamNotes } from "@/server/services/consultationTeamNotes";
 import { sendSiteTeamEmail } from "@/server/services/siteTeamEmail";
@@ -216,12 +215,6 @@ export const detailsDestinations: DetailsDestinations = {
         error instanceof Error ? error.message : error,
       );
     }
-  },
-  async crm(lead, merge) {
-    const result = await forwardToLeadDashboard(buildDetailsCrmPayload(lead, merge), {
-      idempotencyKey: `crm-details:${lead.inquiryKey}:${detailsFingerprint(lead.inquiryKey, merge.block ?? "")}`,
-    });
-    if (!result.delivered) throw new Error(result.error || "CRM delivery failed");
   },
   async p5(lead, merge, details) {
     return forwardConsultationToP5Intake({

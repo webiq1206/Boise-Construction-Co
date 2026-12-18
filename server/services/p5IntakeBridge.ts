@@ -347,8 +347,8 @@ export async function forwardConsultationToP5Intake(
 ): Promise<P5BridgeResult> {
   try {
     const body = buildP5IntakePayload(input);
-    const res = await fetchImpl(P5_INTAKE_URL, {
-      method: "POST",
+    const post = () => fetchImpl(P5_INTAKE_URL, {
+      method: "POST", redirect: "error",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -356,20 +356,28 @@ export async function forwardConsultationToP5Intake(
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(options.timeoutMs ?? P5_INTAKE_TIMEOUT_MS),
     });
-    const detail = await res.text().catch(() => "");
+    // Only replay a transient failure when P5 can match the same request.
+    // The external id also keeps a details post attached to the original deal.
+    let retried = false;
+    let res: Response;
+    try {
+      res = await post();
+    } catch (err) {
+      if (!body.external_id || (err instanceof Error && ["AbortError","TimeoutError"].includes(err.name))) throw err;
+      res = await post();
+      retried = true;
+    }
+    if (!retried && body.external_id && [502,503,504].includes(res.status)) res = await post();
     if (!res.ok) {
-      console.error(
-        `[p5-intake] Bridge rejected: ${res.status} ${detail.slice(0, 300)}`,
-      );
+      console.error("[p5-intake] Intake rejected the submission", res.status);
       return { forwarded: false, alert: "unknown" };
     }
-    let answer: unknown = null;
-    try {
-      answer = JSON.parse(detail);
-    } catch {
-      answer = null;
+    const reply = await res.json().catch(() => null);
+    if (reply?.ok !== true && !(reply?.ok == null && reply?.alert === "sent")) {
+      console.error("[p5-intake] Missing P5 receipt");
+      return { forwarded: false, alert: "unknown" };
     }
-    const alert = parseP5TeamAlert(answer);
+    const alert = parseP5TeamAlert(reply);
     console.info(
       `[p5-intake] Consultation ${input.submissionKind === "details" ? "details" : "request"} forwarded (${res.status}), team email: ${alert}.`,
     );
