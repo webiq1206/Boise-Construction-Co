@@ -50,7 +50,7 @@ export const AREA_META_DESCRIPTIONS: Record<string, string> = {
   middleton:
     'Custom home builder in Middleton, Idaho for city lots and Canyon County acreage. Lot evaluation, design, permits and construction from one company.',
   caldwell:
-    'Home builder in Caldwell, Idaho for serviced city lots and agricultural acreage with irrigation easements. Canyon County and city permits handled.',
+    'Custom home builder in Caldwell, ID for build-on-your-lot homes and major residential builds. See an instant estimate and get a written scope to start.',
   'garden-city':
     'Home builder in Garden City, Idaho for custom, semi-custom and own-lot homes, with design compliance and floodplain review planned before you apply.',
 };

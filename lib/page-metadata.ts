@@ -154,6 +154,7 @@ const SERVICE_TITLE_OVERRIDES: Record<string, string> = {
  */
 const AREA_TITLE_OVERRIDES: Record<string, string> = {
   middleton: 'Custom Home Builder in Middleton, ID',
+  caldwell: 'Custom Home Builder in Caldwell, ID',
 };
 
 export function buildPageMetadata(input: PageMetaInput): Metadata {

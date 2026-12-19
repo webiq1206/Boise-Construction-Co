@@ -12,7 +12,7 @@ const COPY:Record<string,Record<string,Copy>>={
  // descriptions, so an edit lands where the author expects it.
  construction:{
   "/services/custom-home-builder":{title:"Custom Homes in the Treasure Valley",description:"Compare custom home plans, site costs and construction budgets in Boise and the Treasure Valley. See what to ask a builder before choosing a lot."},
-  "/areas/caldwell":{title:"Custom Home Builder in Caldwell, ID",description:"Building in Caldwell? Compare custom and semi-custom homes, review your Canyon County lot and plan for site preparation, utilities and finishes."},
+  "/areas/caldwell":{title:"Custom Home Builder in Caldwell, ID",description:"Custom home builder in Caldwell, ID for build-on-your-lot homes and major residential builds. See an instant estimate and get a written scope to start."},
   "/areas/meridian":{title:"Meridian Custom Home Builder",description:"Plan a custom home in Meridian, Idaho. Explore design options, compare building on your lot with choosing a new site and request a project estimate."},
   "/services/energy-efficient-homes":{title:"Energy-Efficient Homes in Boise",description:"Plan an energy-efficient home in Boise. Compare insulation, window placement and heating and cooling choices with your builder before setting a budget."}},
  remodeling:{

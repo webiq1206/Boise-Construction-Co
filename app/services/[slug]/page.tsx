@@ -168,6 +168,12 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
         ...(service.slug === 'custom-home-builder'
           ? [
               'Middleton (Canyon County) has its own city vs county permit path - see the area page.',
+              'Caldwell has serviced city lots and Canyon County acreage. See the Caldwell area page for local lot and permit notes.',
+            ]
+          : []),
+        ...(service.slug === 'build-on-your-lot'
+          ? [
+              'If you already own land in Caldwell, the Caldwell area page covers city and county lot checks before design starts.',
             ]
           : []),
       ],
@@ -177,8 +183,15 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
               undefined,
               undefined,
               [{ phrase: 'area page', href: '/areas/middleton' }],
+              [{ phrase: 'Caldwell area page', href: '/areas/caldwell' }],
             ]
-          : undefined,
+          : service.slug === 'build-on-your-lot'
+            ? [
+                undefined,
+                undefined,
+                [{ phrase: 'Caldwell area page', href: '/areas/caldwell' }],
+              ]
+            : undefined,
       links: indexableCities.map((c) => ({
         label: `${cityPageName} in ${c.name}`,
         href: `/services/${service.slug}/${c.slug}`,
