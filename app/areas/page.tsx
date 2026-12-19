@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { PageHeroBand } from "@/components/sections/PageHeroBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { HeroTextLink } from "@/components/approved/PrimaryCta";
+import Link from "next/link";
 import { withBrandPageMetadata } from '@/lib/brand-page-metadata';
 import { buildPageMetadata } from "@/lib/page-metadata";
 import {
@@ -60,6 +61,13 @@ export default function AreasHubPage() {
           <p className="ed-lede mt-8 max-w-[44ch] text-inverse-foreground/85">
             We build custom and semi-custom homes across Ada County and Canyon County, on lots you
             own and lots we help you find, under one design-build team.
+          </p>
+          <p className="mt-4 max-w-[52ch] text-inverse-foreground/85">
+            Planning a build-on-your-lot home in Canyon County? Start with our{" "}
+            <Link href="/areas/caldwell" className="underline underline-offset-4">
+              Caldwell custom home builder page
+            </Link>
+            .
           </p>
           <p className="sr-only" data-speakable="summary">
             Treasure Valley new home construction service areas.

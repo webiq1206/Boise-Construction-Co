@@ -122,7 +122,7 @@ export const adaVsCanyonCountyPermitTimelines: BlogPostData = {
 
 <h2 id="next-steps">If you are choosing between lots in different counties</h2>
 <p><strong>Choose the lot, not the county, and price the site work before you commit to either.</strong> The permitting differences are real but manageable, and they are not a good reason to prefer one address over another. The site conditions, the utilities, the easements, and the fee stack are the things that will actually change your budget, and all four can be read before you buy.</p>
-<p>We build in Boise, Meridian, Eagle, Kuna, Star, Nampa, Caldwell, and Middleton, and handle permits in-house across both counties. See <a href="/areas">the areas we build in</a>, or bring us a parcel you are considering and we will tell you what it will take to permit and service it. <a href="/contact">Get in touch</a> and we will look at it with you before you write an offer.</p>
+<p>We build in Boise, Meridian, Eagle, Kuna, Star, Nampa, Caldwell, and Middleton, and handle permits in-house across both counties. For Canyon County parcels, see our <a href="/areas/caldwell">Caldwell home builder page</a>, <a href="/areas/nampa">Nampa home builder page</a>, and <a href="/areas/middleton">Middleton home builder page</a>, or the full list of <a href="/areas">areas we build in</a>. Bring us a parcel you are considering and we will tell you what it will take to permit and service it. <a href="/contact">Get in touch</a> and we will look at it with you before you write an offer.</p>
 <h2 id="official-sources">Official sources</h2>
 <p>Guidance checked October 1, 2026. Confirm current requirements for the actual property.</p>
 <ul>
