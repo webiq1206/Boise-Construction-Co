@@ -44,9 +44,6 @@ export const adaVsCanyonCountyPermitTimelines: BlogPostData = {
     { url: '/blog/impact-fees-and-utility-connections', anchor: 'Impact fees and utility connections' },
     { url: '/blog/well-and-septic-cost-idaho', anchor: 'Well and septic costs in Idaho' },
     { url: '/areas', anchor: 'Areas we build' },
-    { url: '/areas/caldwell', anchor: 'Home builder in Caldwell' },
-    { url: '/areas/nampa', anchor: 'Home builder in Nampa' },
-    { url: '/areas/middleton', anchor: 'Home builder in Middleton' },
     { url: '/contact', anchor: 'Contact' },
   ],
   faqs: [
