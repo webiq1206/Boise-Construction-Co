@@ -47,7 +47,7 @@ const CONTACT_FAQS = [
   {
     question: 'Is the planning consultation really free?',
     answer:
-      'Yes. The 60 to 90 minute consultation is free with no obligation. We meet at our office, or on your lot if you already own one, and you leave with a budget band, a realistic schedule, and a read on what your site will require - never a high-pressure sales pitch.',
+      'Yes. The 60 to 90 minute consultation is free with no obligation. If you have a lot, we can meet you there. We’ll discuss your budget, a realistic schedule, and what the site will require.',
   },
   {
     question: 'Do I need to own land before I contact you?',
