@@ -1,6 +1,6 @@
 import { BUSINESS_INFO } from "@/lib/seo";
 import { CONTRACTOR_REGISTRATION_LABEL } from "@/shared/contractorRegistration";
-import { SITE_CONFIG } from "@/shared/siteConfig";
+import { MAILING_LINE, SITE_CONFIG } from "@/shared/siteConfig";
 
 /** Escape special characters per vCard 3.0 (RFC 2426). */
 function escapeVCard(value: string): string {
@@ -41,6 +41,7 @@ export function buildBusinessVCard(): string {
   // it is confirmed whether the profiles were renamed, a saved contact should
   // not ship a link that may point at the wrong or a defunct account.
   const note = [
+    ...(MAILING_LINE ? ["Mailing only. Address correspondence to P5 Home Co"] : []),
     "Treasure Valley design-build home builder.",
     `${CONTRACTOR_REGISTRATION_LABEL}.`,
     `${SITE_CONFIG.name} is a DBA of ${SITE_CONFIG.parentName}.`,
@@ -59,7 +60,7 @@ export function buildBusinessVCard(): string {
     foldLine(`EMAIL;TYPE=WORK:${escapeVCard(SITE_CONFIG.email)}`),
     foldLine(`URL:${escapeVCard(SITE_CONFIG.siteUrl)}`),
     foldLine(
-      `ADR;TYPE=WORK:;;;${SITE_CONFIG.address.city};${SITE_CONFIG.address.state};${SITE_CONFIG.address.postalCode};USA`,
+      `ADR;TYPE=WORK${MAILING_LINE ? ",POSTAL" : ""}:;;${escapeVCard(MAILING_LINE)};${SITE_CONFIG.address.city};${SITE_CONFIG.address.state};${SITE_CONFIG.address.postalCode};USA`,
     ),
     foldLine(`NOTE:${escapeVCard(note)}`),
     "END:VCARD",
