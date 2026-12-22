@@ -37,6 +37,10 @@ function toE164Hyphenated(tel: string): string {
 
 const PHONE_TEL = process.env.NEXT_PUBLIC_PHONE_TEL ?? DEFAULT_PHONE_TEL;
 
+// Use the parent company for mail. No visitor or map directions.
+const MAILING_ACTIVE = false;
+export const MAILING_LINE = MAILING_ACTIVE ? "800 W Main Street, Suite 1460" : "";
+
 export const SITE_CONFIG = {
   name: "Boise Construction Co",
   /**
@@ -58,13 +62,12 @@ export const SITE_CONFIG = {
   phoneSmsHref: `sms:${toE164Digits(PHONE_TEL)}`,
   email: process.env.NEXT_PUBLIC_EMAIL ?? DEFAULT_EMAIL,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
-  // Public geography is the city, state and postal code. The street address
-  // stays in the owner's business-profile records and is not published here.
+  // Service-area locality only. Correspondence is kept separate from map data.
   address: {
-    city: "Meridian",
+    city: "Boise",
     state: "ID",
-    postalCode: "83646",
-    cityState: "Meridian, ID",
+    postalCode: "83702",
+    cityState: "Boise, ID",
     serviceArea: SERVICE_AREA_LINE,
   },
 } as const;

@@ -30,7 +30,7 @@ import { BUSINESS_INFO } from '@/lib/seo';
 import { areaPath } from '@/lib/seo-routes';
 import { SERVICE_AREA_CITIES,SERVICE_AREA_CITY_LIST,SERVICE_AREA_LINE } from '@/shared/contentData';
 import { CTA_PRIMARY,CTA_SECONDARY } from '@/shared/ctaCopy';
-import { SITE_CONFIG } from '@/shared/siteConfig';
+import { MAILING_LINE, SITE_CONFIG } from '@/shared/siteConfig';
 import { CONSULT_BULLETS,HERO_STATS } from '@/shared/siteContent';
 import { contentImageAlt } from '@/shared/imageAlts';
 import { SITE_IMAGES } from '@/shared/siteImages';
@@ -331,8 +331,12 @@ export default function ContactPage() {
                   subtext="Ada County and Canyon County"
                 >
                   <p className="leading-relaxed">Home building in {SERVICE_AREA_CITY_LIST}.</p>
-                  {/* SEO audit XS-06: the locality the business schema states, in crawlable text. */}
                   <p className="mt-2 leading-relaxed" data-testid="contact-locality">
+                    {MAILING_LINE && (<>
+                      <strong>Mailing address</strong><br />
+                      P5 Home Co<br />
+                      {MAILING_LINE}<br />
+                    </>)}
                     {`${SITE_CONFIG.address.cityState} ${SITE_CONFIG.address.postalCode}`}
                   </p>
                 </ContactChannel>

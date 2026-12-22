@@ -11,7 +11,7 @@ import { GALLERY_PROJECTS } from '../shared/galleryData.ts';
 import { contentImageAlt } from '../shared/imageAlts.ts';
 import * as resources from '../shared/resourcePdfContent.ts';
 import { FAMILY_BRAND } from '../lib/familyBrand.ts';
-import { SITE_CONFIG } from '../shared/siteConfig.ts';
+import { MAILING_LINE, SITE_CONFIG } from '../shared/siteConfig.ts';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { InteriorHero } from '../components/approved/InteriorLayout.tsx';
@@ -41,9 +41,9 @@ test('public entity schema preserves service identity without exporting a privat
   assert.deepEqual(organization.address, PUBLIC_POSTAL_ADDRESS);
   assert.deepEqual(PUBLIC_POSTAL_ADDRESS, {
     '@type': 'PostalAddress',
-    addressLocality: 'Meridian',
+    addressLocality: 'Boise',
     addressRegion: 'ID',
-    postalCode: '83646',
+    postalCode: '83702',
     addressCountry: 'US',
   });
   assert.equal('streetAddress' in PUBLIC_POSTAL_ADDRESS, false);
@@ -89,8 +89,10 @@ test('saved business contact retains useful contact details, hours and service g
   assert.match(card, /FN:Nick Perkins/);
   assert.match(card, /ORG:Boise Construction Co/);
   assert.match(card, /TEL;TYPE=WORK,VOICE:\+12084771169/);
-  assert.match(card, /ADR;TYPE=WORK:;;;Meridian;ID;83646;USA/);
-  assert.doesNotMatch(card, /ADR;TYPE=WORK:[^;]*;[^;]*;[^;]+;/);
+  assert.match(card.replace(/\r\n /g, ""), MAILING_LINE
+    ? /ADR;TYPE=WORK,POSTAL:;;800 W Main Street\\, Suite 1460;Boise;ID;83702;USA/
+    : /ADR;TYPE=WORK:;;;Boise;ID;83702;USA/);
+  if (!MAILING_LINE) assert.doesNotMatch(card, /ADR;TYPE=WORK:[^;]*;[^;]*;[^;]+;/);
   assert.match(card, /EMAIL;TYPE=WORK:hello@boiseconstruction.co/);
   assert.match(card, /is a DBA of P5 Home Co\./);
   assert.doesNotMatch(card, /P5 Home Co\.\s+[a-z]/);
