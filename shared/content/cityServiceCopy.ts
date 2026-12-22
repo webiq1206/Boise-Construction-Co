@@ -58,7 +58,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Meridian is our base, and we build regularly here and across Ada County, so local plan review and impact fees for shop-and-house projects are familiar.",
+          answer: "Yes. We build shop homes in Meridian and across Ada County, so local plan review and impact fees for shop-and-house projects are familiar.",
         },
         {
           question: "How do I get a budget for a shop home or barndominium in Meridian?",
@@ -305,7 +305,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Energy-efficient homes in Meridian are built for hot, dry summers and freezing winter nights. Homes near Lochsa Falls and throughout Meridian still need layouts that meet local building requirements and inspection schedules, so efficiency is planned in from the start. Our Meridian team builds high-performance homes design-build. The budget comes itemized, the weekly updates come in writing, and a written warranty covers our work. Ask for a free planning consultation at our office in Meridian on a high-performance house, or see what planning range the estimator suggests.",
+      intro: "Energy-efficient homes in Meridian are built for hot, dry summers and freezing winter nights. Homes near Lochsa Falls and throughout Meridian still need layouts that meet local building requirements and inspection schedules, so efficiency is planned in from the start. Our team designs and builds high-performance homes. The budget comes itemized, the weekly updates come in writing, and a written warranty covers our work. Request a free planning consultation for your high-performance home, or see what planning range the estimator suggests.",
       faqs: [
         {
           question: "How much does an energy-efficient home cost in Meridian?",
@@ -321,11 +321,11 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Meridian is our base, Ada County is our regular territory, and a high-performance home moves through Meridian's plan review and impact fees like any other house we build.",
+          answer: "Yes. We build in Meridian and throughout Ada County. We account for local plan review and impact fees when planning your high-performance home.",
         },
         {
           question: "How do I get a budget for an energy-efficient home in Meridian?",
-          answer: "Check the estimator's planning range, then come by our Meridian office for a free planning consultation. Already have a lot? We'll walk it with you, explain its site cost drivers, and look at how the house can sit for sun.",
+          answer: "Check the estimator's planning range, then book a free planning consultation. Already have a lot? We'll walk it with you, explain its site cost drivers, and look at how the house can sit for sun.",
         },
         {
           question: "How cold do Meridian winters get?",
@@ -568,7 +568,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Custom home building in Meridian is close to home for us; Boise Construction Co is based here. In Lochsa Falls and the rest of Meridian, the floor plan has to work within the city's building rules and the order its inspections happen in. Meridian is home base for our design-build team. Custom home clients get a budget priced line by line, a written update each week of the build, and our workmanship guaranteed in writing. Request a free planning consultation, or have the estimator work up a custom home planning range from your square footage.",
+      intro: "Boise Construction Co designs and builds custom homes in Meridian. In Lochsa Falls and the rest of Meridian, the floor plan has to work within the city's building rules and the order its inspections happen in. Custom home clients get a budget priced line by line, a written update each week of the build, and our workmanship guaranteed in writing. Request a free planning consultation, or have the estimator work up a custom home planning range from your square footage.",
       faqs: [
         {
           question: "How much does a custom home cost in Meridian?",
@@ -584,7 +584,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Our office is in Meridian, we take on projects here and across Ada County all the time, and local plan review and impact fees are routine for us. Permits inside city limits come from Building Services at 33 E. Broadway Ave.",
+          answer: "Yes. We build in Meridian and across Ada County, and we know the local plan review process and impact fees. Permits inside city limits come from Building Services at 33 E. Broadway Ave.",
         },
         {
           question: "How do I get a budget for a custom home in Meridian?",
@@ -831,7 +831,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Semi-custom homes are a natural fit for Meridian, where most houses are detached homes on subdivision lots. Whether it's in Lochsa Falls or another part of the city, the adapted plan still has to satisfy local requirements and move through inspections in order. Our Meridian team takes semi-custom homes design-build, with an itemized budget for each plan change, weekly updates in writing, and a written warranty on workmanship. You can book a free planning consultation right away, or have our estimator rough out a semi-custom planning range first.",
+      intro: "Semi-custom homes are a natural fit for Meridian, where most houses are detached homes on subdivision lots. Whether it's in Lochsa Falls or another part of the city, the adapted plan still has to satisfy local requirements and move through inspections in order. We design and build semi-custom homes, with an itemized budget for each plan change, weekly updates in writing, and a written warranty on workmanship. You can book a free planning consultation right away, or have our estimator rough out a semi-custom planning range first.",
       faqs: [
         {
           question: "How much does a semi-custom home cost in Meridian?",
@@ -847,7 +847,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. We're based in Meridian and build across Ada County, so the city's plan review and impact fees on semi-custom homes are routine for us.",
+          answer: "Yes. We build in Meridian and across Ada County, so the city's plan review and impact fees on semi-custom homes are routine for us.",
         },
         {
           question: "How do I get a budget for a semi-custom home in Meridian?",
@@ -1373,7 +1373,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Our office is here, Meridian lots are a regular part of our work, and so are parcels across Ada County; plan review and impact fees for a new house on an existing lot are familiar territory.",
+          answer: "Yes. We build on land you own in Meridian and throughout Ada County. We review local permit requirements and impact fees with you.",
         },
         {
           question: "How do I get a budget for building on your own lot in Meridian?",
@@ -1620,7 +1620,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Structural home additions in Meridian, new footprint or a second story, often go onto houses that are only 15 or 20 years old. An addition near Lochsa Falls or elsewhere in Meridian must still satisfy local building requirements and the city's inspections, and it has to tie into the house you have. From our Meridian base we do additions design-build. You get an itemized budget for the new space, a written weekly update, and a written warranty on our work. The estimator gives a planning range for an addition to your Meridian home, and our planning consultation costs you nothing.",
+      intro: "Structural home additions in Meridian, new footprint or a second story, often go onto houses that are only 15 or 20 years old. An addition near Lochsa Falls or elsewhere in Meridian must still satisfy local building requirements and the city's inspections, and it has to tie into the house you have. Our team handles both design and construction for your addition. You get an itemized budget for the new space, a written weekly update, and a written warranty on our work. The estimator gives a planning range for an addition to your Meridian home, and our planning consultation costs you nothing.",
       faqs: [
         {
           question: "How much does a home addition cost in Meridian?",
@@ -1636,7 +1636,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. We're based in Meridian and build here and throughout Ada County regularly, so plan review steps and impact fees for additions are familiar to us.",
+          answer: "Yes. We build additions in Meridian and throughout Ada County, so plan review steps and impact fees for additions are familiar to us.",
         },
         {
           question: "How do I get a budget for a home addition in Meridian?",
@@ -1883,7 +1883,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Lot evaluation and feasibility in Meridian helps you know what a parcel will cost before you own it. Near Lochsa Falls and across Meridian, local building requirements and inspection steps shape what you can build, and the evaluation covers those along with soils and utilities. Our Meridian team builds design-build once a lot checks out, which comes with an itemized budget, a written progress note every week, and our workmanship warranted in writing. Bring the parcel to a free planning consultation in Meridian, or try the estimator's planning range for the house you're imagining.",
+      intro: "Lot evaluation and feasibility in Meridian helps you know what a parcel will cost before you own it. Near Lochsa Falls and across Meridian, local building requirements and inspection steps shape what you can build, and the evaluation covers those along with soils and utilities. Once a lot checks out, our team can design and build your home with an itemized budget, a written progress note every week, and our workmanship warranted in writing. Share your parcel details during a free planning consultation, or try the estimator's planning range for the house you're imagining.",
       faqs: [
         {
           question: "How much does a lot evaluation cost in Meridian?",
@@ -1899,7 +1899,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Meridian is our home base, we build regularly across Ada County, and our evaluations reflect what we know about local plan review and impact fees.",
+          answer: "Yes. We evaluate lots in Meridian and across Ada County, including local plan review requirements and impact fees.",
         },
         {
           question: "How do I get a budget for a lot evaluation in Meridian?",
@@ -2146,7 +2146,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Design-build in Meridian means one team from the first sketch to the final walkthrough, and our base of operations is right here. Houses near Lochsa Falls and across Meridian have to meet local requirements and pass inspection at each stage, and a single design-build team plans for that. Every line of the budget is visible to you, a written update lands each week, and the workmanship carries a warranty on paper. Our Meridian office offers a free planning consultation to start, and the estimator will give a design-build planning range if you want a figure first.",
+      intro: "Design-build in Meridian means one team from the first sketch to the final walkthrough. Houses near Lochsa Falls and across Meridian have to meet local requirements and pass inspection at each stage, and a single design-build team plans for that. Every line of the budget is visible to you, a written update lands each week, and the workmanship carries a warranty on paper. We offer a free planning consultation to start, and the estimator will give a design-build planning range if you want a figure first.",
       faqs: [
         {
           question: "How much does design-build cost in Meridian?",
@@ -2162,7 +2162,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
         },
         {
           question: "Do you build in Meridian?",
-          answer: "Yes. Meridian is where we're based and where we build often; Ada County projects in general are regular work, and we know this city's plan review and impact fees well.",
+          answer: "Yes. We design and build homes in Meridian and across Ada County. Our team knows the city’s plan review process and impact fees.",
         },
         {
           question: "How do I get a budget for design-build in Meridian?",

@@ -65,12 +65,12 @@ const AREA_CITY_COPY: Record<string, AreaCityCopy> = {
   },
   meridian: {
     intro:
-      'Meridian is one of the newest housing markets we work in. The Census Bureau\'s 2020–2024 estimates put the city\'s median home at 2007, and close to 82% of homes are detached single-family houses. Boise Construction Co, a service-area builder based in Meridian, plans and builds custom and semi-custom homes here with one accountable design-build team, from lot review and design through the city permit and the final walkthrough.',
+      'Meridian is one of the newest housing markets we work in. The Census Bureau\'s 2020–2024 estimates put the city\'s median home at 2007, and close to 82% of homes are detached single-family houses. Boise Construction Co plans and builds custom and semi-custom homes here with one accountable design-build team, from lot review and design through the city permit and the final walkthrough.',
     faqs: [
       {
         question: 'What kinds of homes do you build?',
         answer:
-          'Here in Meridian, where we\'re based, the menu is fully custom, semi-custom from an adapted plan, build-on-your-lot, and shop homes. Still deciding? Our design service and our lot evaluation can each be booked separately, before you commit to a full build.',
+          'In Meridian, we build custom homes, semi-custom homes from adapted plans, and shop homes. We can also build on land you already own. Still deciding? Our design service and our lot evaluation can each be booked separately, before you commit to a full build.',
       },
       {
         question: 'Are you a registered contractor and insured?',

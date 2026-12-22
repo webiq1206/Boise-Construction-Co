@@ -26,7 +26,7 @@ const ABOUT_FAQS = [
   {
     question: 'What is Boise Construction Co?',
     answer:
-      'Boise Construction Co is a design-build home builder in Meridian, Idaho, and one of P5 Home Co’s five pillars. It builds custom and semi-custom homes and ADUs across the Treasure Valley under one accountable team.',
+      'Boise Construction Co is one of P5 Home Co’s five pillars and a design-build home builder serving Boise and Meridian, Idaho. It builds custom and semi-custom homes and ADUs across the Treasure Valley under one accountable team.',
   },
   {
     question: 'Who runs Boise Construction Co?',
@@ -48,7 +48,7 @@ const CONSTRUCTION_STANDARDS = [
 ];
 
 const SPEAKABLE_SUMMARY =
-  'Boise Construction Co is a design-build home builder in Meridian, Idaho, run by Nick Perkins. It builds custom and semi-custom homes and ADUs across the Treasure Valley.';
+  'Nick Perkins runs Boise Construction Co, a design-build home builder serving Boise and Meridian, Idaho. It builds custom and semi-custom homes and ADUs across the Treasure Valley.';
 
 function HeroBreadcrumbs() {
   const items = [
@@ -121,7 +121,7 @@ export default function AboutPage() {
             {/* One support line; the founder and registration detail opens the
                 first section below the photo (C3 hero budget). */}
             <p className="interior-hero-support">
-              Boise Construction Co is a design-build home builder in Meridian, Idaho, and one of P5 Home Co’s five pillars.
+              Boise Construction Co is one of P5 Home Co’s five pillars and a design-build home builder serving Boise and Meridian, Idaho.
             </p>
             <div className="interior-hero-actions">
               <PrimaryCta trackingLocation="about_hero">{CTA_PRIMARY}</PrimaryCta>

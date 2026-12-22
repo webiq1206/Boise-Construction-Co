@@ -26,7 +26,7 @@ export const firstMeetingWithAHomeBuilder: BlogPostData = {
   ],
   wordCountTarget: 'cluster',
   quickAnswer:
-    'The first meeting is a free planning consultation at our office or on your lot. We ask about your budget, your site, your timing, and how you want to live, then give you a realistic cost band, a schedule, and a read on the property. There is no contract and no pressure to sign anything.',
+    'The first meeting is a free planning consultation. If you have a lot, we can meet you there. We ask about your budget, your site, your timing, and how you want to live, then give you a realistic cost band, a schedule, and a read on the property. There is no contract and no pressure to sign anything.',
   keyTakeaways: [
     'The consultation is free, and plenty of people come before they own land.',
     'Bring your real budget number, any plans or inspiration, and details of the lot if you have one.',
@@ -48,7 +48,7 @@ export const firstMeetingWithAHomeBuilder: BlogPostData = {
     {
       question: 'Is the first meeting with a builder free?',
       answer:
-        'Yes. The planning consultation costs nothing and carries no obligation. We meet at our office or on your lot, spend an hour or so on your project, and give you a cost band, a schedule, and an honest read on the site. A written lot evaluation, which is a deeper piece of work, is a separate service priced for the parcel.',
+        'Yes. The planning consultation costs nothing and carries no obligation. We can meet on your lot if you have one. We spend an hour or so on your project and give you a cost band, a schedule, and an honest read on the site. A written lot evaluation, which is a deeper piece of work, is a separate service priced for the parcel.',
     },
     {
       question: 'Can I meet a builder before I own land?',
@@ -78,12 +78,12 @@ export const firstMeetingWithAHomeBuilder: BlogPostData = {
     {
       question: 'How long does the meeting take?',
       answer:
-        'Usually about an hour at our office, or a bit longer if we are meeting on a property and walking it. If you are early in your thinking, an hour is plenty. If you arrive with plans, a lot, and a lender already involved, it can run longer because there is more to actually work through.',
+        'Usually about an hour, or a bit longer if we walk the property together. If you are early in your thinking, an hour is plenty. If you arrive with plans, a lot, and a lender already involved, it can run longer because there is more to actually work through.',
     },
   ],
   content: `
 <h2 id="short-answer">What the first meeting is</h2>
-<p><strong>It is a free planning conversation about your project, at our office or standing on your lot, and it ends with a realistic cost band, a schedule, and an honest read on the site.</strong> It is not a sales appointment with a folder of finishes and a number designed to get a signature that afternoon.</p>
+<p><strong>It is a free planning conversation about your project. It ends with a realistic cost band, a schedule, and an honest read on the site.</strong> It is not a sales appointment with a folder of finishes and a number designed to get a signature that afternoon.</p>
 <p>The distinction matters because the first meeting sets the tone for a relationship that will run a year or more. What we are trying to establish is whether the house you want, the land you have or want, and the money you have available line up. If they do, we can tell you what the path looks like. If they do not, we would rather say so in the first hour than discover it during design. This article is part of our <a href="/guides/boise-home-building-process-guide">Boise home building process guide</a>.</p>
 
 <h2 id="who-comes">Most people come before they own land</h2>
@@ -91,7 +91,7 @@ export const firstMeetingWithAHomeBuilder: BlogPostData = {
 <p>That order helps you. A lot that looks like a bargain can carry a very large site work budget if it needs a well, a septic system, and access, while a serviced subdivision lot needs far less. Knowing that before you write an offer changes which listings you take seriously. If you are shopping now, bring us the listings. We will read them with you, and our <a href="/blog/lot-evaluation-checklist">lot evaluation checklist</a> is a good primer beforehand.</p>
 
 <h2 id="where">Where we meet, and why it matters</h2>
-<p><strong>We meet at our office or on your property, and if you have a parcel we would rather be standing on it.</strong> An hour at a table is efficient. An hour on the land is more informative, because access, grade, drainage, sun, neighbors, views, existing trees, and utility locations are all obvious in person and invisible on paper.</p>
+<p><strong>If you have a lot, we can meet you on site. If you are still looking, we can review the listings together.</strong> An hour at a table is efficient. An hour on the land is more informative, because access, grade, drainage, sun, neighbors, views, existing trees, and utility locations are all obvious in person and invisible on paper.</p>
 <p>If you are considering a lot you do not own yet, we can still walk it in most cases, and we will tell you what we see. Standing on a Boise foothills lot for ten minutes will tell you more about the driveway problem than any listing photo will. On the valley floor, where things are flatter and generally simpler to build on, the questions shift to irrigation easements, drainage, and where the utilities actually stub.</p>
 
 <h2 id="questions">The questions we will ask</h2>
@@ -128,7 +128,7 @@ export const firstMeetingWithAHomeBuilder: BlogPostData = {
 <p>If you move forward, design begins and the sequence in <a href="/blog/stages-of-building-a-house">the stages of building a house</a> starts running. If you do not, nothing has been lost on either side. We meet plenty of people who come back a year or two later, having bought a lot in Meridian or Star in the meantime, and that is a perfectly good outcome.</p>
 
 <h2 id="next-steps">Booking the conversation</h2>
-<p><strong>The meeting is most useful when you come with a real number and real questions, and least useful when you come hoping to be told what you want to hear.</strong> We build in Boise, Meridian, Eagle, Kuna, Star, Nampa, Caldwell, and Middleton, and we are happy to meet at our office or on a property anywhere in that footprint.</p>
+<p><strong>The meeting is most useful when you come with a real number and real questions, and least useful when you come hoping to be told what you want to hear.</strong> We build in Boise, Meridian, Eagle, Kuna, Star, Nampa, Caldwell, and Middleton, and we can meet you on a property anywhere in that area.</p>
 <p>If you want a rough range before you talk to anyone, our <a href="/instant-estimate?project=custom-home">instant estimate</a> will give you a preliminary range. When you are ready for the conversation itself, <a href="/contact">get in touch</a> and we will find an hour that works.</p>
 `.trim(),
 };
