@@ -49,7 +49,7 @@ Design-build means one accountable team handles architectural design, engineerin
 - [The building process](https://boiseconstruction.co/blog/category/home-building-process)
 - [Land & lots](https://boiseconstruction.co/blog/category/land-and-lots)
 - [Design & floor plans](https://boiseconstruction.co/blog/category/home-design-and-plans)
-- [Treasure Valley locations](https://boiseconstruction.co/blog/category/treasure-valley-locations)
+- [Treasure Valley locations](https://boiseconstruction.co/areas)
 
 ## About and contact
 
@@ -70,4 +70,4 @@ Design-build means one accountable team handles architectural design, engineerin
 - [RSS feed](https://boiseconstruction.co/feed.xml): guides and articles, newest first, with publication and revision dates.
 - [Full text for LLMs](https://boiseconstruction.co/llms-full.txt): expanded reference copy of the core facts.
 
-Last updated: 2026-11-20.
+Last updated: 2026-12-28.

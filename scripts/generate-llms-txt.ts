@@ -17,7 +17,7 @@ import path from 'path';
 import { SITE_CONFIG } from '../shared/siteConfig';
 import { CITIES, SERVICE_AREA_CITIES, SERVICE_AREA_LINE, SERVICES } from '../shared/contentData';
 import { GUIDE_PAGES } from '../shared/guideContent';
-import { CONTENT_HUBS } from '../shared/contentHubs';
+import { CONTENT_HUBS, categoryHubHref } from '../shared/contentHubs';
 import { BLOG_POSTS } from '../shared/blogContent';
 import { FOUNDING } from '../shared/publicFlags';
 import { P5_SOCIAL } from '../shared/gbpProfile';
@@ -107,7 +107,7 @@ function buildShort(): string {
   lines.push('');
 
   lines.push('## Blog category hubs', '');
-  for (const h of CONTENT_HUBS) lines.push(`- [${h.title}](${url(`/blog/category/${h.hubSlug}`)})`);
+  for (const h of CONTENT_HUBS) lines.push(`- [${h.title}](${url(categoryHubHref(h.hubSlug))})`);
   lines.push('');
 
   lines.push('## About and contact', '');
@@ -197,7 +197,7 @@ function buildFull(): string {
   lines.push('');
 
   lines.push('## Blog category hubs (long-tail questions support the pillars)', '');
-  for (const h of CONTENT_HUBS) lines.push(`- ${h.title}: /blog/category/${h.hubSlug}`);
+  for (const h of CONTENT_HUBS) lines.push(`- ${h.title}: ${categoryHubHref(h.hubSlug)}`);
   lines.push('', `${BLOG_POSTS.length} articles across these hubs. Index: /blog`, '');
 
   lines.push('## Planning resources', '');

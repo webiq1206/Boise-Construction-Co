@@ -72,10 +72,29 @@ try{
  for(const field of ['title','description']){const used=new Map();for(const p of results.pages.filter(p=>!p.robots.includes('noindex'))){assert.ok(!used.has(p[field]),`Duplicate ${field}: ${p.route} and ${used.get(p[field])}`);used.set(p[field],p.route);}}
  for(const asset of ['/brand/page-preview.png','/brand/search-icon-96.png','/brand/search-icon-180.png'])assert.equal((await page.request.get(base+asset)).status(),200,`Missing image: ${asset}`);
  assert.deepEqual(results.errors,[],'Every audited public route returns HTTP 200');
+ await checkReferenceHubs();
  await checkPlanningLinks();
  results.completed=true;
  console.log(JSON.stringify({pages:results.pages.length,mobile:results.mobile,errors:results.errors}));
 }finally{await writeFile(`${out}/verification.json`,JSON.stringify(results,null,2));await browser.close();}
+
+// The category page redirects empty hubs. Both references must link directly.
+async function checkReferenceHubs() {
+  const { CONTENT_HUBS, categoryHubHref } = await import('../shared/contentHubs.ts');
+  const read = async path => {
+    const response = await page.request.get(base + path, { maxRedirects: 0 });
+    assert.equal(response.status(), 200, `Expected a direct response for ${path}`);
+    return response;
+  };
+  const short = await (await read('/llms.txt')).text();
+  const full = (await (await read('/llms-full.txt')).text()).split('\n');
+  for (const { title, hubSlug } of CONTENT_HUBS) {
+    const path = categoryHubHref(hubSlug);
+    assert.ok(short.includes(`[${title}](https://boiseconstruction.co${path})`), `llms.txt: ${title}`);
+    assert.ok(full.includes(`- ${title}: ${path}`), `llms-full.txt: ${title}`);
+    await read(path);
+  }
+}
 
 // Verify real editorial anchors in an offline local build. Never follow an external link.
 async function checkPlanningLinks() {
