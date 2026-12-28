@@ -1,3 +1,4 @@
+import { projectReading } from "@/lib/project-reading";
 import ProjectNextStep from "@/components/ProjectNextStep";
 import { SERVICE_SCENES } from '@/shared/serviceSceneImages';
 import { InteriorPage } from '@/components/approved/InteriorLayout';
@@ -51,6 +52,7 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
   if (!service || !content) notFound();
 
   const path = servicePath(service.slug);
+  const reading = projectReading[path];
   const faqs = content.faqs;
   const images = getServiceImageSet(service.slug);
   const featuredProject = getFeaturedGalleryProject(service.slug);
@@ -208,7 +210,9 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
         // now adds only what those lists don't: the fixed-price framing and
         // the draw schedule.
         `You get a line-item budget with written allowances before we break ground and a published draw schedule through the build.`,
+        ...(reading ? [reading.before + reading.label + reading.after] : []),
       ],
+      paragraphLinks: reading ? [undefined, undefined, [{ phrase: reading.label, href: reading.href, prose: true }]] : undefined,
       figure: featuredProject?.images[1]
         ? {
             src: featuredProject.images[1].src,
