@@ -98,9 +98,9 @@ export const CITY_SERVICE_META_DESCRIPTIONS: Record<string, string> = {
   'home-additions/meridian':
     'Structural home additions in Meridian, Idaho: new footprint or a second story tied into the house you have, with HOA review and city permits handled.',
   'adu/boise':
-    'Detached ADUs and guest houses in Boise, Idaho, built as new structures on your lot. Setbacks, utilities and Boise or Ada County rules are checked first.',
+    'Detached ADUs and guest houses in Boise, Idaho. Compare two backyard locations, check easements and plan for utility work before requesting a site review.',
   'adu/meridian':
-    'Detached ADU builder in Meridian, Idaho. New backyard dwellings and guest houses planned around setbacks, utilities and city rules by one accountable team.',
+    'Detached ADU builder in Meridian, Idaho. Sketch the driveway, gates and existing buildings, then compare site access and utility costs for a backyard home.',
   'lot-evaluation/boise':
     'Building lot evaluation in Boise, Idaho before you buy: setbacks, coverage, utilities, soils and slope on infill or foothills lots, in a written report.',
   'lot-evaluation/meridian':

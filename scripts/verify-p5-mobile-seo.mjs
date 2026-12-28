@@ -73,6 +73,7 @@ try{
  for(const asset of ['/brand/page-preview.png','/brand/search-icon-96.png','/brand/search-icon-180.png'])assert.equal((await page.request.get(base+asset)).status(),200,`Missing image: ${asset}`);
  assert.deepEqual(results.errors,[],'Every audited public route returns HTTP 200');
  await checkReferenceHubs();
+ await checkAduAnswers();
  await checkPlanningLinks();
  results.completed=true;
  console.log(JSON.stringify({pages:results.pages.length,mobile:results.mobile,errors:results.errors}));
@@ -150,6 +151,88 @@ async function checkPlanningLinks() {
     }
   } finally {
     await writeFile(out+'/planning-links.json', JSON.stringify(rows,null,2));
+    await local.close();
+  }
+}
+
+
+// Compare the public ADU answers to the published FAQ graph. The two city
+// checklists are external references. Inspect their hrefs without opening them.
+async function checkAduAnswers() {
+  const origin = new URL(base).origin;
+  const {getCityServiceCopy} = await import('../shared/content/cityServiceCopy.ts');
+  const {CITY_SERVICE_META_DESCRIPTIONS} = await import('../shared/metaDescriptions.ts');
+  const sizes = [[320,568],[360,640],[390,844],[430,932],[768,1024],[1024,768],[1280,720],[1440,900],[1920,1080]];
+  const local = await browser.newContext({serviceWorkers:'block', reducedMotion:'reduce'});
+  await local.route('**/*', route => {
+    const req = route.request(), url = new URL(req.url());
+    return url.origin === origin && !url.pathname.startsWith('/api/') && req.method() === 'GET'
+      ? route.continue() : route.abort();
+  });
+  const tab = await local.newPage();
+  const rows = [];
+  try {
+    for (const city of ['boise','meridian']) {
+      const path = '/services/adu/' + city;
+      const copy = getCityServiceCopy('adu',city);
+      const response = await tab.goto(origin+path,{waitUntil:'load'});
+      assert.equal(response?.status(),200);
+      assert.equal(await tab.locator('link[rel="canonical"]').first().getAttribute('href'),'https://boiseconstruction.co'+path);
+      assert.equal(await tab.locator('meta[name="description"]').first().getAttribute('content'),CITY_SERVICE_META_DESCRIPTIONS['adu/'+city]);
+      const questions = await tab.locator('script[type="application/ld+json"]').evaluateAll(scripts => {
+        const nodes = scripts.flatMap(s => [JSON.parse(s.textContent)].flat()).flatMap(n => n['@graph'] || n);
+        return nodes.find(n => n['@type'] === 'FAQPage')?.mainEntity;
+      });
+      assert.deepEqual(questions?.map(q => [q.name, q.acceptedAnswer.text]),copy.faqs.map(f => [f.question,f.answer]));
+      const entries = tab.locator('.lx-faq details[name="landing-faq"]');
+      assert.equal(await entries.count(),copy.faqs.length);
+      const ref = copy.faqs[1].links[0];
+      assert.equal(new URL(ref.href).hostname,city==='boise'?'www.cityofboise.org':'meridiancity.org');
+      for (const [width,height] of sizes) {
+        await tab.setViewportSize({width,height});
+        await tab.evaluate(async () => { scrollTo({top:0,behavior:'instant'}); await document.fonts.ready; });
+        const file = out+'/adu-'+city+'-'+width;
+        const lead = tab.locator('.interior-hero-support').first();
+        const overview = tab.locator('.interior-hero-more').first();
+        assert.equal([(await lead.innerText()).trim(),(await overview.innerText()).trim()].join(' ').replace(/\s+/g,' '),copy.intro);
+        await tab.screenshot({path:file+'-top.jpg',quality:64,animations:'disabled'});
+        await tab.screenshot({path:file+'-page.jpg',fullPage:true,quality:45,animations:'disabled'});
+        await overview.screenshot({path:file+'-intro.jpg',quality:74,animations:'disabled'});
+        const state = await lead.evaluate(el => ({
+          type:getComputedStyle(el).fontFamily, size:getComputedStyle(el).fontSize,
+          fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),
+          width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth+1
+        }));
+        assert.ok(state.fonts.length && !state.overflow,path+' at '+width);
+        const answers = [];
+        for (let j=0; j<copy.faqs.length; j++) {
+          const item=entries.nth(j), toggle=item.locator('summary'), body=item.locator('p').first();
+          await toggle.focus();
+          await toggle.press('Enter');
+          await body.waitFor({state:'visible'});
+          assert.equal((await toggle.textContent()).trim(),copy.faqs[j].question);
+          assert.equal((await body.textContent()).trim(),copy.faqs[j].answer);
+          if (j===1) {
+            const link = item.getByRole('link',{name:ref.phrase,exact:true});
+            assert.equal(await link.getAttribute('href'),ref.href);
+            await link.focus();
+            assert.ok(await link.evaluate(el=>document.activeElement===el));
+          }
+          const info = await item.evaluate(el=>({
+            open:el.open, fits:el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1,
+            family:getComputedStyle(el.querySelector('p')).fontFamily,size:getComputedStyle(el.querySelector('p')).fontSize
+          }));
+          assert.ok(info.open && info.fits, path+' '+width+' FAQ '+j);
+          if (j<5) await item.screenshot({path:file+'-answer-'+j+'.jpg',quality:75,animations:'disabled'});
+          answers.push(info);
+          await toggle.press('Enter');
+          assert.equal(await item.evaluate(el=>el.open),false);
+        }
+        rows.push({path,...state,answers,source:ref.href});
+      }
+    }
+  } finally {
+    await writeFile(out+'/adu-answers.json',JSON.stringify(rows,null,2));
     await local.close();
   }
 }
