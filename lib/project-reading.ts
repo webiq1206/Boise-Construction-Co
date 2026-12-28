@@ -58,6 +58,46 @@ export const projectReading: Readonly<Partial<Record<string, Reading>>> = {
     label: "design-build project", href: "/services/design-build",
     after: ", check whether each proposal covers plans, engineering and revisions. Separate those costs from construction before comparing totals.",
   },
+  "/services/lot-evaluation": {
+    before: "Considering a ",
+    label: "detached ADU in Boise", href: "/services/adu/boise",
+    after: "? Mark the existing house, access and utility routes on the lot plan before choosing a cottage layout.",
+  },
+  "/services/custom-home-builder": {
+    before: "For a ",
+    label: "design-build project in Boise", href: "/services/design-build/boise",
+    after: ", ask who checks the budget when the drawings change and which selections affect the next estimate.",
+  },
+  "/services/home-plans-design": {
+    before: "If you’re weighing a new house against a ",
+    label: "structural addition in Boise", href: "/services/home-additions/boise",
+    after: ", sketch the same room list on both plans. Mark which walls and stairs would change in your current home.",
+  },
+  "/services/build-on-your-lot": {
+    before: "Have a lot in town? Use the ",
+    label: "Boise home building guide", href: "/guides/boise-home-building-guide",
+    after: " to compare an infill parcel with a foothills site before budgeting for access and grading.",
+  },
+  "/services/semi-custom-homes": {
+    before: "Before ",
+    label: "choosing finishes", href: "/blog/choosing-finishes-for-a-new-home",
+    after: ", mark which flooring, cabinet and counter options are included in the base plan. Price upgrades separately.",
+  },
+  "/services/energy-efficient-homes": {
+    before: "When planning a ",
+    label: "covered patio", href: "/blog/covered-outdoor-living-new-home",
+    after: ", compare how far the roof will shade the windows in summer and how much winter light will reach the room.",
+  },
+  "/blog/what-drives-home-building-costs-boise": {
+    before: "Compare ",
+    label: "one story with two", href: "/blog/single-story-vs-two-story-home",
+    after: " using the same finished floor area. Ask how the roof, foundation and stair space affect each estimate.",
+  },
+  "/services/shop-homes-barndominiums": {
+    before: "Trace the route from the shop to the kitchen on your sketch. These ",
+    label: "floor plan ideas", href: "/blog/custom-home-floor-plan-ideas-boise",
+    after: " can help you place a mudroom where work boots and tools can stay.",
+  },
   "/areas/meridian": {
     before: "To ",
     label: "compare builder bids", href: "/blog/how-to-compare-builder-bids",

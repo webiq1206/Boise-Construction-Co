@@ -12,7 +12,7 @@ test("editorial links connect distinct pages in the public sitemap", () => {
     assert.ok(pages.has(from), from);
     assert.ok(pages.has(href), href);
     assert.notEqual(from, href);
-    assert.match(from, /^\/(blog|guides|areas)\//);
+    assert.match(from, /^\/(blog|guides|areas|services)\//);
     assert.match(href, /^\/[a-z0-9/-]+$/);
     assert.ok(label.trim().length > 4 && label.trim() === label);
     const sentence = before + label + after;
