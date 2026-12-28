@@ -121,7 +121,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
           ? reading.before + reading.label + reading.after
           : `Explore the services we offer in ${city.name} below, each with its typical scope and budget guidance.`,
       ],
-      paragraphLinks: reading ? [undefined, [{ phrase: reading.label, href: reading.href }]] : undefined,
+      paragraphLinks: reading ? [undefined, [{ phrase: reading.label, href: reading.href, prose: true }]] : undefined,
       // A city page only where that combination is indexable (the sitemap
       // rule); otherwise the service overview, so no indexable page spends a
       // link on a noindexed combination.

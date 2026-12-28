@@ -212,7 +212,7 @@ export default async function ServicePage(props: { params: Promise<{ slug: strin
         `You get a line-item budget with written allowances before we break ground and a published draw schedule through the build.`,
         ...(reading ? [reading.before + reading.label + reading.after] : []),
       ],
-      paragraphLinks: reading ? [undefined, undefined, [{ phrase: reading.label, href: reading.href }]] : undefined,
+      paragraphLinks: reading ? [undefined, undefined, [{ phrase: reading.label, href: reading.href, prose: true }]] : undefined,
       figure: featuredProject?.images[1]
         ? {
             src: featuredProject.images[1].src,

@@ -112,7 +112,7 @@ export interface LandingSection {
   heading: string;
   paragraphs?: string[];
   /** Inline anchors for the paragraph at the same index. Schema and other cities stay plain. */
-  paragraphLinks?: Array<{ phrase: string; href: string }[] | undefined>;
+  paragraphLinks?: Array<{ phrase: string; href: string; prose?: boolean }[] | undefined>;
   bullets?: string[];
   /** Paragraph index after which `bullets` render. Defaults to after the last paragraph. */
   bulletsAfterParagraph?: number;
@@ -130,7 +130,7 @@ function InlineLinks({
   links,
 }: {
   text: string;
-  links?: { phrase: string; href: string }[];
+  links?: { phrase: string; href: string; prose?: boolean }[];
 }) {
   if (!links?.length) return <>{text}</>;
   const sorted = [...links].sort((a, b) => b.phrase.length - a.phrase.length);
@@ -139,7 +139,7 @@ function InlineLinks({
   let key = 0;
   while (rest.length) {
     let earliest = -1;
-    let match: { phrase: string; href: string } | null = null;
+    let match: { phrase: string; href: string; prose?: boolean } | null = null;
     for (const link of sorted) {
       const idx = rest.indexOf(link.phrase);
       if (idx !== -1 && (earliest === -1 || idx < earliest)) {
@@ -153,7 +153,7 @@ function InlineLinks({
     }
     if (earliest > 0) nodes.push(rest.slice(0, earliest));
     nodes.push(
-      <Link key={key++} href={match.href} className="ed-link ed-link-accent">
+      <Link key={key++} href={match.href} className={match.prose ? "underline underline-offset-2" : "ed-link ed-link-accent"}>
         {match.phrase}
       </Link>,
     );
