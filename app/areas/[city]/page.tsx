@@ -1,3 +1,4 @@
+import { projectReading } from "@/lib/project-reading";
 import ProjectNextStep from "@/components/ProjectNextStep";
 import { InteriorPage } from '@/components/approved/InteriorLayout';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -66,6 +67,7 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
   const seo = CITY_SEO_DATA[city.name];
   const county = getCountyLabel(city.county);
   const path = areaPath(city.slug);
+  const reading = projectReading[path];
   const cityCopy = getAreaCityCopy(city.slug);
   const overview = getAreaIntro(city);
   const answerFirst = `${city.name}, Idaho is in ${county}. ${SITE_CONFIG.name} builds there as a design-build home builder. Ada County and Canyon County permit steps are on the permit-flow page.`;
@@ -115,8 +117,11 @@ export default async function AreaPage(props: { params: Promise<{ city: string }
       heading: `Home building services in ${city.name}`,
       paragraphs: [
         `${SITE_CONFIG.name} is a design-build home builder serving ${city.name} and the surrounding ${county} area. Whether you are building a fully custom home, adapting a semi-custom plan, or building on land you already own, every project runs through one accountable team - from the first planning consultation and lot review, through design, permits, construction, and the day you get the keys.`,
-        `Explore the services we offer in ${city.name} below, each with its typical scope and budget guidance.`,
+        reading
+          ? reading.before + reading.label + reading.after
+          : `Explore the services we offer in ${city.name} below, each with its typical scope and budget guidance.`,
       ],
+      paragraphLinks: reading ? [undefined, [{ phrase: reading.label, href: reading.href }]] : undefined,
       // A city page only where that combination is indexable (the sitemap
       // rule); otherwise the service overview, so no indexable page spends a
       // link on a noindexed combination.
