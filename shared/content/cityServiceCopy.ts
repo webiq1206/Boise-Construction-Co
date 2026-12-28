@@ -2380,7 +2380,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
   },
   "adu": {
     "boise": {
-      intro: "Planning a detached ADU in Boise? Start with the space between your house, trees and property lines. Before choosing a floor plan, mark any easements and the route from the street or alley to the proposed cottage. Boise Construction Co builds detached ADUs and guest houses. Boise Remodeling Co handles garage, basement and interior conversions.",
+      intro: "Where will the cottage fit? On a Boise lot, start by marking the space between the house, mature trees and property lines. Add any easements and a route from the street or alley before you choose a floor plan. Boise Construction Co builds detached ADUs and guest houses. Boise Remodeling Co handles garage, basement and interior conversions.",
       faqs: [
         { question: "How much does a detached ADU cost in Boise?", answer: "Two Boise cottages with the same floor plan can have different site costs. Compare a location near the house with one near the alley. Ask for separate figures for utility connections, excavation and restoring the yard. We review access, site conditions, size and finishes before quoting the work." },
         { question: "Can every property in Boise have an ADU?", answer: "No. Check which jurisdiction reviews the lot, then confirm setbacks and utility access. The Boise ADU checklist asks about easements, drainage and trees. Mark those on a sketch before you settle on a footprint. A clear patch of lawn can still have an easement across it.", links: [{ phrase: "Boise ADU checklist", href: "https://www.cityofboise.org/media/17923/202411-adu-checklist.pdf" }] },
@@ -2391,7 +2391,7 @@ export const CITY_SERVICE_COPY: Record<string, Record<string, CityServicePageCop
       ],
     },
     "meridian": {
-      intro: "Where would a detached ADU fit on your Meridian lot? Sketch the house, driveway and fences, then draw a path from the street to the new front door. Compare how each layout affects parking and backyard access. Boise Construction Co builds detached ADUs and guest houses. Boise Remodeling Co handles garage, basement and interior conversions.",
+      intro: "How will you get to the ADU? Sketch your Meridian driveway, house and fences, then draw a path from the street to the new front door. Compare how each layout affects parking and backyard access. Boise Construction Co builds detached ADUs and guest houses. Boise Remodeling Co handles garage, basement and interior conversions.",
       faqs: [
         { question: "How much does a detached ADU cost in Meridian?", answer: "The size and finishes of a Meridian ADU are only part of the budget. For a cottage behind a fenced yard, ask whether the quote covers removing and replacing a fence panel, extending utilities and repairing any disturbed paving. We review the site before pricing those items." },
         { question: "Can every property in Meridian have an ADU?", answer: "No. Confirm who reviews your parcel, along with setbacks and utility access. The Meridian ADU checklist calls for driveway width, fence locations and the positions of existing structures on the site plan. Compare those measurements with the proposed cottage before choosing a layout.", links: [{ phrase: "Meridian ADU checklist", href: "https://meridiancity.org/media/d4ad3ozr/residentialadu.pdf" }] },

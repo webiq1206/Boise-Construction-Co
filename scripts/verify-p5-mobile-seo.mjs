@@ -197,6 +197,7 @@ async function checkAduAnswers() {
         assert.equal([(await lead.innerText()).trim(),(await overview.innerText()).trim()].join(' ').replace(/\s+/g,' '),copy.intro);
         await tab.screenshot({path:file+'-top.jpg',quality:64,animations:'disabled'});
         await tab.screenshot({path:file+'-page.jpg',fullPage:true,quality:45,animations:'disabled'});
+        await overview.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
         await overview.screenshot({path:file+'-intro.jpg',quality:74,animations:'disabled'});
         const state = await lead.evaluate(el => ({
           type:getComputedStyle(el).fontFamily, size:getComputedStyle(el).fontSize,
@@ -204,6 +205,17 @@ async function checkAduAnswers() {
           width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth+1
         }));
         assert.ok(state.fonts.length && !state.overflow,path+' at '+width);
+        if (width <= 430) {
+          await tab.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+          const placement = await tab.locator('.interior-hero-actions').first().evaluate(el => {
+            const button = el.firstElementChild.getBoundingClientRect();
+            const bar = document.querySelector('[data-mobile-nav-bar]').getBoundingClientRect();
+            const hit=document.elementFromPoint(button.left+button.width/2,button.top+button.height/2);
+            return {bottom:button.bottom,barTop:bar.top,height:button.height,clear:el.firstElementChild.contains(hit)};
+          });
+          assert.ok(placement.clear && placement.height > 0 && placement.bottom <= placement.barTop, path+' '+width+' hero button under action bar');
+          state.placement = placement;
+        }
         const answers = [];
         for (let j=0; j<copy.faqs.length; j++) {
           const item=entries.nth(j), toggle=item.locator('summary'), body=item.locator('p').first();
@@ -223,6 +235,7 @@ async function checkAduAnswers() {
             family:getComputedStyle(el.querySelector('p')).fontFamily,size:getComputedStyle(el.querySelector('p')).fontSize
           }));
           assert.ok(info.open && info.fits, path+' '+width+' FAQ '+j);
+          await item.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
           if (j<5) await item.screenshot({path:file+'-answer-'+j+'.jpg',quality:75,animations:'disabled'});
           answers.push(info);
           await toggle.press('Enter');
