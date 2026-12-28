@@ -196,6 +196,10 @@ async function checkAduAnswers() {
         const overview = tab.locator('.interior-hero-more').first();
         assert.equal([(await lead.innerText()).trim(),(await overview.innerText()).trim()].join(' ').replace(/\s+/g,' '),copy.intro);
         await tab.screenshot({path:file+'-top.jpg',quality:64,animations:'disabled'});
+        await tab.evaluate(async () => {
+          for (const image of document.images) image.loading='eager';
+          await Promise.allSettled([...document.images].map(image => image.decode()));
+        });
         await tab.screenshot({path:file+'-page.jpg',fullPage:true,quality:45,animations:'disabled'});
         await overview.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
         await overview.screenshot({path:file+'-intro.jpg',quality:74,animations:'disabled'});
