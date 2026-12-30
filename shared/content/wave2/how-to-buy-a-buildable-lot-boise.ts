@@ -23,7 +23,7 @@ export const howToBuyABuildableLotBoise: BlogPostData = {
   featuredSnippetTargets: ['how to tell if a lot is buildable', 'what makes a lot buildable'],
   wordCountTarget: 'cluster',
   quickAnswer:
-    'A lot is buildable when it has legal recorded access, zoning that permits a house, enough room left inside the setbacks for the home you want, a workable water and sewer answer, and ground stable enough to hold a foundation. Any parcel can be built on eventually. The real question is what it costs to make it buildable.',
+    'Some lots cannot accommodate a house, even with a larger budget. Ask the city or county whether you can build the home you want on that parcel. Check recorded access, setbacks, easements, water, sewer or septic options, and soil conditions before estimating site costs.',
   keyTakeaways: [
     'Legal access means a recorded easement or frontage, not a two-track someone has always driven.',
     'Zoning controls whether a house is allowed at all; setbacks control where it can physically sit.',
@@ -45,7 +45,7 @@ export const howToBuyABuildableLotBoise: BlogPostData = {
     {
       question: 'How do I know if a lot is buildable before I buy it?',
       answer:
-        'Confirm five things: recorded legal access to a public road, zoning that permits a single-family house, a buildable envelope left after setbacks and easements, a water and sewer answer that is either a utility connection or a viable well and septic, and ground that will support a normal foundation. If any one of those is unknown, it is a cost you have not priced yet.',
+        'Confirm five things: recorded legal access to a public road, zoning that permits a single-family house, a buildable envelope left after setbacks and easements, a water and sewer answer that is either a utility connection or a viable well and septic, and ground that will support a normal foundation. An unresolved issue can raise the cost or rule out the project.',
     },
     {
       question: 'What does legal access mean for a lot in Idaho?',
@@ -75,7 +75,7 @@ export const howToBuyABuildableLotBoise: BlogPostData = {
   ],
   content: `
 <h2 id="for-sale-vs-buildable">For sale and buildable are not the same thing</h2>
-<p><strong>A lot is buildable when it has legal recorded access, zoning that permits a house, room left inside the setbacks for the home you want, a workable water and sewer answer, and ground that will hold a foundation without extraordinary engineering.</strong> Almost any parcel can be built on if you spend enough. The question that matters is what it costs to get from the ground as it sits today to a lot a builder can pour on, and whether that number leaves you enough budget for the house. We see this go wrong in the same order every time: a buyer finds a parcel priced below everything around it, closes quickly because land moves fast here, and then discovers why it was cheap. This article walks the checks in the order they should happen. It is part of our guide to <a href="/guides/buying-land-to-build-boise">buying land to build on in the Treasure Valley</a>.</p>
+<p><strong>Before you price site work, check whether the city or county allows a home on the parcel.</strong> A listing may show enough acreage for your house, yet setbacks and easements can leave too little room for the floor plan. If the house fits, check recorded access, water and wastewater options, and soil conditions. Then estimate what it will cost to prepare the site and how much of your budget will remain for the house. This article walks the checks in the order they should happen. It is part of our guide to <a href="/guides/buying-land-to-build-boise">buying land to build on in the Treasure Valley</a>.</p>
 
 <h2 id="legal-access">Legal access and easements</h2>
 <p><strong>Start with access, because a parcel you cannot legally reach cannot be permitted, financed, or insured.</strong> Legal access means the lot either fronts a public road or benefits from a recorded easement that crosses the neighboring property and runs with the land. What it does not mean is a gravel two-track that the seller and the neighbor have both used since the 1980s. Long-standing use is not the same as a recorded right, and the neighbor who tolerated the seller is under no obligation to tolerate you. Pull the preliminary title report and read the easements, both the ones that benefit the parcel and the ones that burden it. Then look at the other direction: an irrigation ditch easement, a power line easement, or a shared driveway easement can cross the middle of the parcel and quietly delete the part you wanted to build on. Also confirm whether the access easement is wide enough and built to the standard the fire district requires, because emergency access width and turnaround requirements have stopped more rural builds than zoning ever has.</p>
